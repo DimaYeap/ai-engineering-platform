@@ -1,0 +1,65 @@
+# Managed by Ansible (role homeassistant). Changes are overwritten.
+# User-owned content belongs in automations.yaml, scripts.yaml, scenes.yaml
+# or under packages/ - Ansible never touches those files.
+#
+# Reviewed excerpt. Real entity IDs are replaced by angle-bracket placeholders.
+# The published allowlist deliberately omits which outlet feeds which machine,
+# because that mapping must not be public. The technique - an explicit
+# allowlist rather than a denylist - is what this file demonstrates.
+default_config:
+
+http:
+  use_x_forwarded_for: true
+  trusted_proxies:
+    - 127.0.0.1
+    - ::1
+
+recorder:
+  # Protect the SSD: bounded history instead of unbounded growth.
+  purge_keep_days: {{ homeassistant_purge_keep_days }}
+  auto_purge: true
+  commit_interval: 30
+  # The presence radar's per-target coordinates flood the recorder with roughly
+  # 100k state changes per 24 h and produce no long-term statistics. ONLY those
+  # coordinates are excluded; target counts, zone counts, presence, outlets,
+  # door/window contacts, temperature and humidity are all retained.
+  exclude:
+    entity_globs:
+      - sensor.<PRESENCE_SENSOR>_target_*_x
+      - sensor.<PRESENCE_SENSOR>_target_*_y
+      - sensor.<PRESENCE_SENSOR>_target_*_distance
+      - sensor.<PRESENCE_SENSOR>_target_*_angle
+      - sensor.<PRESENCE_SENSOR>_target_*_speed
+
+logger:
+  default: warning
+
+# Files managed by Home Assistant itself.
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+
+# Own additions without conflicting with Ansible.
+homeassistant:
+  packages: !include_dir_named packages
+
+# Export explicitly approved metrics ONLY. No radar coordinates, angles,
+# distances or speeds leave Home Assistant.
+prometheus:
+  namespace: hass
+  filter:
+    include_entity_globs:
+      - sensor.<POWER_METER_1>_power
+      - sensor.<POWER_METER_1>_total_energy
+      - sensor.<POWER_METER_2>_power
+      - sensor.<POWER_METER_2>_total_energy
+      - sensor.<POWER_METER_3>_power
+      - sensor.<POWER_METER_3>_total_energy
+      - sensor.<POWER_METER_4>_power
+      - sensor.<POWER_METER_4>_total_energy
+      - sensor.<CLIMATE_SENSOR>_temperature
+      - sensor.<CLIMATE_SENSOR>_humidity
+      - binary_sensor.<DOOR_CONTACT>_contact
+      - binary_sensor.<WINDOW_CONTACT>_contact
+      - binary_sensor.<PRESENCE_SENSOR>_presence
+      - sensor.<PRESENCE_SENSOR>_presence_target_count

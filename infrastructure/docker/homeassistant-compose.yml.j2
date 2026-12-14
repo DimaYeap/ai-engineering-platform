@@ -1,0 +1,29 @@
+# Managed by Ansible (role homeassistant). Changes are overwritten.
+# Reviewed excerpt; comments translated from the original German.
+services:
+  homeassistant:
+    image: {{ homeassistant_image }}
+    container_name: homeassistant
+    restart: unless-stopped
+    # network_mode host is required for device discovery (mDNS/SSDP).
+    network_mode: host
+    # No privileged mode: hardware is passed explicitly only to the service
+    # that owns it. The Zigbee stick belongs exclusively to Zigbee2MQTT.
+    privileged: false
+    volumes:
+      - ./config:/config
+      - /etc/localtime:/etc/localtime:ro
+      - /run/dbus:/run/dbus:ro
+    environment:
+      TZ: "{{ iot_timezone | default('Europe/Berlin') }}"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:{{ homeassistant_port }}/manifest.json >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 180s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

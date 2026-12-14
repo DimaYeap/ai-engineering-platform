@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Verwaltet von Ansible (Rolle stack_backup). Aenderungen werden ueberschrieben.
+#
+# Sichert die Kerndienste unter {{ stack_backup_source }} in ein datiertes
+# tar.gz und haelt {{ stack_backup_keep_days }} Tage vor.
+set -euo pipefail
+
+SRC="{{ stack_backup_source }}"
+DEST="{{ stack_backup_dir }}"
+KEEP_DAYS={{ stack_backup_keep_days }}
+STAMP="$(date +%F_%H%M%S)"
+ARCHIVE="$DEST/stack-$STAMP.tar.gz"
+
+mkdir -p "$DEST"
+chmod 0750 "$DEST"
+
+echo "[$(date -Is)] Backup startet: $SRC -> $ARCHIVE"
+
+# Zuerst in eine temporaere Datei schreiben und erst nach Erfolg umbenennen.
+# So entsteht niemals ein halbes Archiv, das wie ein gueltiges aussieht.
+TMP="$ARCHIVE.partial"
+trap 'rm -f "$TMP"' EXIT
+
+# --ignore-failed-read: Sockets und fluechtige Dateien brechen das Backup nicht ab.
+tar --create --gzip --file "$TMP" \
+    --directory "$(dirname "$SRC")" \
+    --exclude='*.sock' \
+    --exclude='*/home-assistant_v2.db-wal' \
+    --exclude='*/home-assistant_v2.db-shm' \
+    --ignore-failed-read \
+    "$(basename "$SRC")"
+
+# Integritaet pruefen, bevor das Archiv als gueltig gilt.
+gzip -t "$TMP"
+# Vollstaendig auspacken nach /dev/null: faengt auch Fehler, die gzip -t nicht sieht.
+tar -tzf "$TMP" >/dev/null
+
+mv "$TMP" "$ARCHIVE"
+trap - EXIT
+chmod 0640 "$ARCHIVE"
+
+# Inhalt EINMAL lesen und wiederverwenden. Niemals `tar | grep -q`:
+# grep schliesst die Pipe frueh, tar stirbt an SIGPIPE ("stdout: write
+# error") und die Pruefung meldet faelschlich einen Fehlbestand.
+LISTING="$(tar -tzf "$ARCHIVE")"
+FILES="$(printf '%s\n' "$LISTING" | wc -l)"
+SIZE="$(du -h "$ARCHIVE" | cut -f1)"
+echo "[$(date -Is)] Backup fertig: $ARCHIVE ($SIZE, $FILES Einträge)"
+
+# Alte Archive aufraeumen. Nur eigene Dateien, nach Muster und Alter.
+DELETED=$(find "$DEST" -maxdepth 1 -type f -name 'stack-*.tar.gz' \
+            -mtime "+$KEEP_DAYS" -print -delete | wc -l)
+echo "[$(date -Is)] Aufbewahrung: $KEEP_DAYS Tage, $DELETED Archiv(e) entfernt"
+
+# coordinator_backup.json ist fuer die Zigbee-Wiederherstellung entscheidend.
+if printf '%s\n' "$LISTING" | grep -q 'coordinator_backup.json'; then
+  echo "[$(date -Is)] OK: coordinator_backup.json ist im Archiv"
+else
+  echo "[$(date -Is)] WARNUNG: coordinator_backup.json fehlt im Archiv" >&2
+fi

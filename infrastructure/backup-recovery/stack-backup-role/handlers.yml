@@ -1,0 +1,9 @@
+---
+# Reviewed excerpt from a privately operated Ansible repository.
+# Logic is unchanged. Angle-bracket values replace real device serials,
+# partition IDs and local mount paths and must be supplied per installation.
+# This is an excerpt for review, not a deployable platform.
+- name: reload systemd
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+  listen: reload systemd

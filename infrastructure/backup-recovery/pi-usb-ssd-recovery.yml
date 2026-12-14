@@ -1,0 +1,383 @@
+---
+# Reviewed excerpt from a privately operated Ansible repository.
+# Logic is unchanged. Angle-bracket values replace real device serials,
+# partition IDs and local mount paths and must be supplied per installation.
+# This is an excerpt for review, not a deployable platform.
+# One-time, fail-closed recovery of the Pi 4's USB boot SSD on the M5.
+# The raw image is deliberately outside Git and readable only by root.
+- name: Back up Raspberry Pi USB SSD before boot recovery
+  hosts: m5
+  gather_facts: false
+  become: true
+  vars:
+    pi_disk: /dev/disk/by-id/usb-<VENDOR_MODEL_SERIAL>-0:0
+    pi_boot_partuuid: <BOOT_PARTUUID>
+    pi_root_partuuid: <ROOT_PARTUUID>
+    pi_backup_dir: /opt/backup/pi-usb-ssd-<DATE>
+    pi_backup_image: "{{ pi_backup_dir }}/pi-ssd-before-recovery.img"
+  tasks:
+    - name: Confirm SSD identity and partition UUIDs
+      ansible.builtin.command:
+        argv: [lsblk, -n, -o, PARTUUID, "{{ pi_disk }}"]
+      register: pi_partition_ids
+      changed_when: false
+      check_mode: false
+      tags: [always]
+
+    - name: Refuse to operate on an unexpected SSD
+      ansible.builtin.assert:
+        that:
+          - pi_boot_partuuid in pi_partition_ids.stdout_lines
+          - pi_root_partuuid in pi_partition_ids.stdout_lines
+        fail_msg: The attached disk does not have the Pi boot and root partition IDs.
+      tags: [always]
+
+    - name: Confirm disk byte length
+      ansible.builtin.command:
+        argv: [blockdev, --getsize64, "{{ pi_disk }}"]
+      register: pi_disk_bytes
+      changed_when: false
+      tags: [backup]
+
+    - name: Check that the source partitions are mounted read-only
+      ansible.builtin.command:
+        argv: [findmnt, -rn, -S, "/dev/disk/by-partuuid/{{ item }}", -o, OPTIONS]
+      loop:
+        - "{{ pi_boot_partuuid }}"
+        - "{{ pi_root_partuuid }}"
+      register: pi_mount_options
+      changed_when: false
+      tags: [backup]
+
+    - name: Refuse a backup while either source partition is writable
+      ansible.builtin.assert:
+        that:
+          - "'ro' in item.stdout.split(',')"
+          - "'rw' not in item.stdout.split(',')"
+      loop: "{{ pi_mount_options.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+      tags: [backup]
+
+    - name: Create private backup directory
+      ansible.builtin.file:
+        path: "{{ pi_backup_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+      tags: [backup]
+
+    - name: Create private image destination if absent
+      ansible.builtin.copy:
+        content: ''
+        dest: "{{ pi_backup_image }}"
+        owner: root
+        group: root
+        mode: '0600'
+        force: false
+      tags: [backup]
+
+    - name: Read image size before copying
+      ansible.builtin.stat:
+        path: "{{ pi_backup_image }}"
+        get_checksum: false
+      register: pi_image_before
+      tags: [backup]
+
+    - name: Copy the entire SSD to the private image when incomplete
+      ansible.builtin.command:
+        argv:
+          - dd
+          - "if={{ pi_disk }}"
+          - "of={{ pi_backup_image }}"
+          - bs=8M
+          - iflag=fullblock
+          - conv=fsync,notrunc
+          - status=none
+      when: pi_image_before.stat.size != (pi_disk_bytes.stdout | int)
+      tags: [backup]
+
+    - name: Confirm image size
+      ansible.builtin.stat:
+        path: "{{ pi_backup_image }}"
+        get_checksum: false
+      register: pi_image_after
+      tags: [backup]
+
+    - name: Assert the image is complete and private
+      ansible.builtin.assert:
+        that:
+          - pi_image_after.stat.size == (pi_disk_bytes.stdout | int)
+          - pi_image_after.stat.mode == '0600'
+      tags: [backup]
+
+    - name: Verify image matches every byte of the source disk
+      ansible.builtin.command:
+        argv: [cmp, -s, "{{ pi_disk }}", "{{ pi_backup_image }}"]
+      changed_when: false
+      tags: [backup]
+
+    - name: Read source disk size before FAT repair
+      ansible.builtin.command:
+        argv: [blockdev, --getsize64, "{{ pi_disk }}"]
+      register: pi_disk_bytes_for_repair
+      changed_when: false
+      check_mode: false
+      tags: [repair_fs]
+
+    - name: Verify a complete private SSD image exists before FAT repair
+      ansible.builtin.stat:
+        path: "{{ pi_backup_image }}"
+        get_checksum: false
+      register: pi_repair_backup
+      tags: [repair_fs]
+
+    - name: Refuse FAT repair without a complete protected backup
+      ansible.builtin.assert:
+        that:
+          - pi_repair_backup.stat.exists
+          - pi_repair_backup.stat.size == (pi_disk_bytes_for_repair.stdout | int)
+          - pi_repair_backup.stat.mode == '0600'
+      tags: [repair_fs]
+
+    - name: Check that the boot partition is not mounted
+      ansible.builtin.command:
+        argv: [findmnt, -rn, -S, "/dev/disk/by-partuuid/{{ pi_boot_partuuid }}"]
+      register: pi_boot_is_mounted
+      failed_when: false
+      changed_when: false
+      check_mode: false
+      tags: [repair_fs]
+
+    - name: Refuse FAT repair on a mounted boot partition
+      ansible.builtin.assert:
+        that: pi_boot_is_mounted.rc == 1
+      tags: [repair_fs]
+
+    - name: Examine FAT without changing it
+      ansible.builtin.command:
+        argv: [fsck.vfat, -n, "/dev/disk/by-partuuid/{{ pi_boot_partuuid }}"]
+      register: pi_fat_before
+      failed_when: pi_fat_before.rc not in [0, 1]
+      changed_when: false
+      check_mode: false
+      tags: [repair_fs]
+
+    - name: Repair FAT inconsistencies only if the read-only check found them
+      ansible.builtin.command:
+        argv: [fsck.vfat, -a, "/dev/disk/by-partuuid/{{ pi_boot_partuuid }}"]
+      when:
+        - not ansible_check_mode
+        - pi_fat_before.rc == 1
+      register: pi_fat_repair
+      failed_when: pi_fat_repair.rc not in [0, 1]
+      changed_when: pi_fat_repair.rc == 1
+      tags: [repair_fs]
+
+    - name: Verify that the repaired FAT passes a read-only check
+      ansible.builtin.command:
+        argv: [fsck.vfat, -n, "/dev/disk/by-partuuid/{{ pi_boot_partuuid }}"]
+      register: pi_fat_after
+      changed_when: false
+      when: not ansible_check_mode
+      tags: [repair_fs]
+
+    - name: Read SSD size before boot-file restoration
+      ansible.builtin.command:
+        argv: [blockdev, --getsize64, "{{ pi_disk }}"]
+      register: pi_restore_disk_bytes
+      changed_when: false
+      check_mode: false
+      tags: [restore]
+
+    - name: Read protected SSD backup metadata
+      ansible.builtin.stat:
+        path: "{{ pi_backup_image }}"
+        get_checksum: false
+      register: pi_restore_backup
+      tags: [restore]
+
+    - name: Refuse restoration without the complete private backup
+      ansible.builtin.assert:
+        that:
+          - pi_restore_backup.stat.exists
+          - pi_restore_backup.stat.size == (pi_restore_disk_bytes.stdout | int)
+          - pi_restore_backup.stat.mode == '0600'
+      tags: [restore]
+
+    - name: Check that the boot partition is not mounted before restoration
+      ansible.builtin.command:
+        argv: [findmnt, -rn, -S, "/dev/disk/by-partuuid/{{ pi_boot_partuuid }}"]
+      register: pi_restore_boot_mount
+      failed_when: false
+      changed_when: false
+      check_mode: false
+      tags: [restore]
+
+    - name: Verify root source is read-only and boot target is unmounted
+      ansible.builtin.command:
+        argv: [findmnt, -rn, -S, "/dev/disk/by-partuuid/{{ pi_root_partuuid }}", -o, OPTIONS]
+      register: pi_restore_root_mount
+      changed_when: false
+      check_mode: false
+      tags: [restore]
+
+    - name: Enforce source and target mount prerequisites
+      ansible.builtin.assert:
+        that:
+          - pi_restore_boot_mount.rc == 1
+          - "'ro' in pi_restore_root_mount.stdout.split(',')"
+          - "'rw' not in pi_restore_root_mount.stdout.split(',')"
+      tags: [restore]
+
+    - name: Require a clean FAT before adding boot files
+      ansible.builtin.command:
+        argv: [fsck.vfat, -n, "/dev/disk/by-partuuid/{{ pi_boot_partuuid }}"]
+      changed_when: false
+      check_mode: false
+      tags: [restore]
+
+    - name: Verify installed firmware, kernel and initramfs sources exist
+      ansible.builtin.stat:
+        path: "{{ item }}"
+        get_checksum: false
+      loop:
+        - /mnt/pi-rootfs/usr/lib/raspi-firmware/start4.elf
+        - /mnt/pi-rootfs/usr/lib/raspi-firmware/fixup4.dat
+        - /mnt/pi-rootfs/usr/lib/linux-image-6.18.60+rpt-rpi-v8/broadcom/bcm2711-rpi-4-b.dtb
+        - /mnt/pi-rootfs/usr/lib/linux-image-6.18.60+rpt-rpi-v8/overlays/README
+        - /mnt/pi-rootfs/boot/vmlinuz-6.18.60+rpt-rpi-v8
+        - /mnt/pi-rootfs/boot/initrd.img-6.18.60+rpt-rpi-v8
+      register: pi_boot_sources
+      tags: [restore]
+
+    - name: Refuse incomplete installed boot sources
+      ansible.builtin.assert:
+        that: item.stat.exists and item.stat.size > 0
+      loop: "{{ pi_boot_sources.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+      tags: [restore]
+
+    - name: Rebuild only missing boot files using the Pi's installed packages
+      when: not ansible_check_mode
+      tags: [restore]
+      block:
+        - name: Prepare temporary empty boot mount point
+          ansible.builtin.file:
+            path: /mnt/pi-bootfs
+            state: directory
+            owner: root
+            group: root
+            mode: '0700'
+          register: pi_recovery_dir
+          changed_when: false
+
+        - name: Mount boot filesystem writable for recovery
+          ansible.builtin.command:
+            argv: [mount, -t, vfat, -o, 'rw,nosuid,nodev,uid=0,gid=0,umask=077', "/dev/disk/by-partuuid/{{ pi_boot_partuuid }}", /mnt/pi-bootfs]
+          register: pi_recovery_mount
+          changed_when: false
+
+        - name: Restore installed Pi firmware files
+          ansible.builtin.command:
+            argv: [rsync, -rtciO, '--modify-window=2', '--out-format=%i %n', /mnt/pi-rootfs/usr/lib/raspi-firmware/, /mnt/pi-bootfs/]
+          register: pi_firmware_copy
+          changed_when: pi_firmware_copy.stdout | length > 0
+
+        - name: Restore device trees for installed v8 kernel
+          ansible.builtin.command:
+            argv: [rsync, -rtciO, '--modify-window=2', '--out-format=%i %n', /mnt/pi-rootfs/usr/lib/linux-image-6.18.60+rpt-rpi-v8/broadcom/, /mnt/pi-bootfs/]
+          register: pi_dtbs_copy
+          changed_when: pi_dtbs_copy.stdout | length > 0
+
+        - name: Restore overlays for installed v8 kernel
+          ansible.builtin.command:
+            argv: [rsync, -rtciO, '--modify-window=2', '--out-format=%i %n', /mnt/pi-rootfs/usr/lib/linux-image-6.18.60+rpt-rpi-v8/overlays/, /mnt/pi-bootfs/overlays/]
+          register: pi_overlays_copy
+          changed_when: pi_overlays_copy.stdout | length > 0
+
+        - name: Restore matching kernel and initramfs
+          ansible.builtin.command:
+            argv: [rsync, -tci, '--modify-window=2', '--out-format=%i %n', "{{ item.src }}", "{{ item.dest }}"]
+          loop:
+            - {src: /mnt/pi-rootfs/boot/vmlinuz-6.18.60+rpt-rpi-v8, dest: /mnt/pi-bootfs/kernel8.img}
+            - {src: /mnt/pi-rootfs/boot/initrd.img-6.18.60+rpt-rpi-v8, dest: /mnt/pi-bootfs/initramfs8}
+          loop_control:
+            label: "{{ item.dest }}"
+          register: pi_kernel_copy
+          changed_when: pi_kernel_copy.stdout | length > 0
+
+        - name: Recreate minimal Pi 4 boot configuration if absent
+          ansible.builtin.copy:
+            dest: /mnt/pi-bootfs/config.txt
+            content: "# Reconstructed after bootfs corruption; original file unavailable\n[all]\narm_64bit=1\nauto_initramfs=1\n"
+            force: false
+            mode: '0600'
+
+        - name: Recreate root selection from the installed fstab if absent
+          ansible.builtin.copy:
+            dest: /mnt/pi-bootfs/cmdline.txt
+            content: "console=tty1 root=PARTUUID={{ pi_root_partuuid }} rootfstype=ext4 rootwait\n"
+            force: false
+            mode: '0600'
+
+        - name: Verify restored boot paths exist
+          ansible.builtin.stat:
+            path: "/mnt/pi-bootfs/{{ item }}"
+            get_checksum: false
+          loop:
+            - start4.elf
+            - fixup4.dat
+            - config.txt
+            - cmdline.txt
+            - kernel8.img
+            - initramfs8
+            - bcm2711-rpi-4-b.dtb
+          register: pi_restored_files
+          changed_when: false
+
+        - name: Assert all boot files are present and nonempty
+          ansible.builtin.assert:
+            that: item.stat.exists and item.stat.size > 0
+          loop: "{{ pi_restored_files.results }}"
+          loop_control:
+            label: "{{ item.item }}"
+
+        - name: Compare key restored binaries with the installed package
+          ansible.builtin.command:
+            argv: [cmp, -s, "{{ item.src }}", "{{ item.dest }}"]
+          loop:
+            - {src: /mnt/pi-rootfs/usr/lib/raspi-firmware/start4.elf, dest: /mnt/pi-bootfs/start4.elf}
+            - {src: /mnt/pi-rootfs/usr/lib/raspi-firmware/fixup4.dat, dest: /mnt/pi-bootfs/fixup4.dat}
+            - {src: /mnt/pi-rootfs/boot/vmlinuz-6.18.60+rpt-rpi-v8, dest: /mnt/pi-bootfs/kernel8.img}
+            - {src: /mnt/pi-rootfs/boot/initrd.img-6.18.60+rpt-rpi-v8, dest: /mnt/pi-bootfs/initramfs8}
+          loop_control:
+            label: "{{ item.dest }}"
+          changed_when: false
+      always:
+        - name: Flush boot writes to the SSD
+          ansible.builtin.command:
+            argv: [sync, -f, /mnt/pi-bootfs]
+          changed_when: false
+          when: pi_recovery_mount is defined and (pi_recovery_mount.rc | default(1)) == 0
+
+        - name: Unmount boot filesystem after recovery
+          ansible.builtin.command:
+            argv: [umount, /mnt/pi-bootfs]
+          changed_when: false
+          when: pi_recovery_mount is defined and (pi_recovery_mount.rc | default(1)) == 0
+
+        - name: Remove temporary boot mount point only if empty
+          ansible.builtin.command:
+            argv: [rmdir, /mnt/pi-bootfs]
+          changed_when: false
+          when: pi_recovery_dir is defined and pi_recovery_dir is not skipped
+
+    - name: Verify boot filesystem consistency after writes and unmount
+      ansible.builtin.command:
+        argv: [fsck.vfat, -n, "/dev/disk/by-partuuid/{{ pi_boot_partuuid }}"]
+      changed_when: false
+      when: not ansible_check_mode
+      tags: [restore]

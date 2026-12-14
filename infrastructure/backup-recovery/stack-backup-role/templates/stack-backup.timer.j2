@@ -1,0 +1,12 @@
+[Unit]
+Description=Taeglicher Backup-Lauf fuer die IoT-Kerndienste
+
+[Timer]
+OnCalendar={{ stack_backup_oncalendar }}
+RandomizedDelaySec={{ stack_backup_randomized_delay }}
+# Nach einem Ausfall oder Neustart nachholen, statt einen Tag zu ueberspringen.
+Persistent=true
+Unit=stack-backup.service
+
+[Install]
+WantedBy=timers.target

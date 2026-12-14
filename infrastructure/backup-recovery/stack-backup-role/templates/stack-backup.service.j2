@@ -1,0 +1,18 @@
+[Unit]
+Description=Backup der IoT-Kerndienste unter {{ stack_backup_source }}
+Documentation=https://github.com/
+After=docker.service
+Wants=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/stack-backup.sh
+Nice=10
+IOSchedulingClass=idle
+# Nur Schreibrechte dort, wo das Backup hingehoert.
+ProtectSystem=strict
+ReadWritePaths={{ stack_backup_dir }}
+ReadOnlyPaths={{ stack_backup_source }}
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true

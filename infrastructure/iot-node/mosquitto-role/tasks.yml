@@ -1,0 +1,165 @@
+---
+# Reviewed excerpt from a privately operated Ansible repository.
+# Logic is unchanged; comments are translated from the original German.
+# Secret values never appear here: credentials and Zigbee network parameters
+# are SOPS-encrypted and referenced only as variables.
+# This is an excerpt for review, not a deployable platform.
+- name: create mosquitto directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner | default('root') }}"
+    group: "{{ item.group | default('root') }}"
+    mode: "{{ item.mode | default('0755') }}"
+  loop:
+    - path: "{{ stack_root }}"
+    - path: "{{ mosquitto_dir }}"
+    - path: "{{ mosquitto_dir }}/config"
+      mode: '0750'
+    # The container UID 1883 must be able to write to data/ and log/.
+    - path: "{{ mosquitto_dir }}/data"
+      owner: '1883'
+      group: '1883'
+    - path: "{{ mosquitto_dir }}/log"
+      owner: '1883'
+      group: '1883'
+
+- name: deploy mosquitto configuration
+  ansible.builtin.template:
+    src: mosquitto.conf.j2
+    dest: "{{ mosquitto_dir }}/config/mosquitto.conf"
+    # UID/GID 1883 instead of root: the image's entrypoint chowns everything
+    # under /mosquitto/config to the service user. With owner root, Ansible
+    # would reset it on EVERY run and report "changed" forever.
+    owner: '1883'
+    group: '1883'
+    mode: '0640'
+  notify: restart mosquitto
+
+- name: deploy mosquitto ACL
+  ansible.builtin.template:
+    src: acl.j2
+    dest: "{{ mosquitto_dir }}/config/acl"
+    owner: '1883'
+    group: '1883'
+    mode: '0640'
+  notify: restart mosquitto
+
+# --- Password file: idempotent despite a random salt ----------------------
+# mosquitto_passwd generates a new salt on every run, so the file always
+# changes. We therefore compare a checksum of the secrets rather than the
+# file itself, and only regenerate when that checksum changes.
+
+- name: compute desired password checksum
+  ansible.builtin.set_fact:
+    mosquitto_pw_checksum: >-
+      {{ (mosquitto_users | map(attribute='name') | zip(mosquitto_users | map(attribute='password'))
+          | map('join', ':') | join('\n')) | hash('sha256') }}
+  no_log: true
+
+- name: read stored password checksum
+  ansible.builtin.slurp:
+    src: "{{ mosquitto_dir }}/config/.passwd.sha256"
+  register: mosquitto_pw_stored
+  failed_when: false
+  changed_when: false
+
+- name: check whether password file exists
+  ansible.builtin.stat:
+    path: "{{ mosquitto_dir }}/config/passwd"
+  register: mosquitto_pw_file
+
+- name: decide whether password file must be rebuilt
+  ansible.builtin.set_fact:
+    mosquitto_pw_rebuild: >-
+      {{ (not mosquitto_pw_file.stat.exists)
+         or (mosquitto_pw_stored.content is not defined)
+         or ((mosquitto_pw_stored.content | b64decode | trim) != mosquitto_pw_checksum) }}
+
+- name: rebuild mosquitto password file
+  when: mosquitto_pw_rebuild | bool
+  block:
+    - name: write plaintext credentials for hashing
+      ansible.builtin.copy:
+        dest: "{{ mosquitto_dir }}/config/passwd"
+        owner: '1883'
+        group: '1883'
+        mode: '0640'
+        content: |
+          {% for u in mosquitto_users %}
+          {{ u.name }}:{{ u.password }}
+          {% endfor %}
+      no_log: true
+
+    - name: hash credentials in place
+      ansible.builtin.command:
+        argv:
+          - docker
+          - run
+          - --rm
+          - -v
+          - "{{ mosquitto_dir }}/config:/mosquitto/config"
+          - "{{ mosquitto_image }}"
+          - mosquitto_passwd
+          - -U
+          - /mosquitto/config/passwd
+      changed_when: true
+
+    - name: store password checksum
+      ansible.builtin.copy:
+        dest: "{{ mosquitto_dir }}/config/.passwd.sha256"
+        owner: root
+        group: root
+        mode: '0600'
+        content: "{{ mosquitto_pw_checksum }}\n"
+      no_log: true
+
+# Outside the rebuild block so the permissions are correct on EVERY run.
+# mosquitto_passwd -U rewrites the file and sets the owner to root; the
+# container runs as UID 1883 and could then not read it ("Unable to open
+# pwfile"). Idempotent: only changes when necessary.
+- name: enforce mosquitto config file ownership for container uid
+  ansible.builtin.file:
+    path: "{{ mosquitto_dir }}/config/{{ item }}"
+    owner: '1883'
+    group: '1883'
+    mode: '0640'
+  loop:
+    - passwd
+    - acl
+  notify: restart mosquitto
+
+- name: deploy mosquitto compose file
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ mosquitto_dir }}/docker-compose.yml"
+    owner: root
+    group: root
+    mode: '0644'
+  register: mosquitto_compose
+
+- name: deploy mosquitto compose environment
+  ansible.builtin.copy:
+    dest: "{{ mosquitto_dir }}/.env"
+    owner: root
+    group: root
+    mode: '0600'
+    content: |
+      MOSQ_HC_PW={{ mosquitto_users[0].password }}
+  no_log: true
+
+- name: start mosquitto
+  ansible.builtin.command:
+    argv: [docker, compose, up, -d, --remove-orphans]
+    chdir: "{{ mosquitto_dir }}"
+  register: mosquitto_up
+  changed_when: "'Started' in mosquitto_up.stderr or 'Created' in mosquitto_up.stderr or 'Recreated' in mosquitto_up.stderr"
+
+- name: wait for mosquitto to become healthy
+  ansible.builtin.command:
+    argv: [docker, inspect, '--format', '{{ "{{.State.Health.Status}}" }}', mosquitto]
+  register: mosquitto_health
+  until: mosquitto_health.stdout | trim == 'healthy'
+  retries: 20
+  delay: 3
+  changed_when: false

@@ -1,0 +1,24 @@
+---
+# Reviewed excerpt from a privately operated Ansible repository.
+# Logic is unchanged; comments are translated from the original German.
+# Secret values never appear here: credentials and Zigbee network parameters
+# are SOPS-encrypted and referenced only as variables.
+# This is an excerpt for review, not a deployable platform.
+# Base directory for all core services
+stack_root: /opt/stack
+
+mosquitto_dir: "{{ stack_root }}/mosquitto"
+mosquitto_image: eclipse-mosquitto:2.0
+mosquitto_port: 1883
+
+# Users whose passwords come from SOPS
+mosquitto_users:
+  - name: z2m
+    password: "{{ stack_secrets.mosquitto_z2m_password }}"
+  - name: homeassistant
+    password: "{{ stack_secrets.mosquitto_homeassistant_password }}"
+
+# Both users may read and write exactly these two prefixes.
+mosquitto_acl_topics:
+  - 'zigbee2mqtt/#'
+  - 'homeassistant/#'

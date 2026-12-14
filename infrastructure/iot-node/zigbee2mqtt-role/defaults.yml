@@ -1,0 +1,26 @@
+---
+# Reviewed excerpt from a privately operated Ansible repository.
+# Comments translated. The coordinator serial number is replaced by
+# <DONGLE_SERIAL>; the Zigbee network parameters are SOPS-encrypted and
+# appear only as variable references, never as values.
+zigbee2mqtt_dir: "{{ stack_root }}/zigbee2mqtt"
+zigbee2mqtt_image: "ghcr.io/koenkk/zigbee2mqtt:2.14.2"
+zigbee2mqtt_frontend_port: 8099
+
+# Verified on the device by Z-Stack SYS_PING (response fe 02 61 01 ...):
+# TI CC2652P / ZBDongle-P -> zstack. Do not guess; re-check on hardware swap.
+zigbee2mqtt_adapter: zstack
+zigbee2mqtt_serial_port: >-
+  /dev/serial/by-id/usb-ITead_Sonoff_Zigbee_3.0_USB_Dongle_Plus_<DONGLE_SERIAL>-if00-port0
+
+zigbee2mqtt_mqtt_server: "mqtt://127.0.0.1:{{ mosquitto_port }}"
+zigbee2mqtt_mqtt_user: z2m
+zigbee2mqtt_mqtt_password: "{{ stack_secrets.mosquitto_z2m_password }}"
+
+# Fixed network parameters from SOPS. NEVER change these, otherwise every
+# device has to be re-paired. Never use GENERATE.
+zigbee2mqtt_network_key: "{{ stack_secrets.zigbee2mqtt_network_key }}"
+zigbee2mqtt_pan_id: "{{ stack_secrets.zigbee2mqtt_pan_id }}"
+zigbee2mqtt_ext_pan_id: "{{ stack_secrets.zigbee2mqtt_ext_pan_id }}"
+zigbee2mqtt_channel: "{{ stack_secrets.zigbee2mqtt_channel }}"
+zigbee2mqtt_frontend_auth_token: "{{ stack_secrets.zigbee2mqtt_frontend_auth_token }}"

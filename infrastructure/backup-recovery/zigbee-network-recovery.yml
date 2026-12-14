@@ -1,0 +1,186 @@
+---
+# Reviewed excerpt from a privately operated Ansible repository.
+# Logic is unchanged. Angle-bracket values replace real device serials,
+# partition IDs and local mount paths and must be supplied per installation.
+# This is an excerpt for review, not a deployable platform.
+# Recover the existing Zigbee2MQTT container after the Pi's USB SSD boot outage.
+# Never recreate a Zigbee network or overwrite its config/data.
+- name: Safely resume existing Zigbee2MQTT on Pi
+  hosts: pi
+  become: true
+  gather_facts: false
+  vars:
+    dongle_by_id: /dev/serial/by-id/usb-ITead_Sonoff_Zigbee_3.0_USB_Dongle_Plus_<DONGLE_SERIAL>-if00-port0
+    z2m_data: /opt/stack/zigbee2mqtt/data
+    z2m_backup_dir: /opt/backup/zigbee2mqtt-<DATE>
+    z2m_backup_archive: "{{ z2m_backup_dir }}/data-before-restart.tar.gz"
+  tasks:
+    - name: Confirm the exact original USB dongle exists
+      ansible.builtin.stat:
+        path: "{{ dongle_by_id }}"
+        follow: true
+      register: dongle
+      tags: [preflight]
+
+    - name: Reject a missing or unexpected dongle
+      ansible.builtin.assert:
+        that:
+          - dongle.stat.exists
+          - dongle.stat.ischr | default(false)
+      tags: [preflight]
+
+    - name: Check that the serial port is not owned by another process
+      ansible.builtin.command:
+        argv: [fuser, "{{ dongle_by_id }}"]
+      register: serial_holders
+      failed_when: false
+      changed_when: false
+      check_mode: false
+      tags: [preflight]
+
+    - name: Refuse to start another owner of the dongle
+      ansible.builtin.assert:
+        that: serial_holders.rc == 1
+      tags: [preflight]
+
+    - name: Check the root filesystem is writable
+      ansible.builtin.command:
+        argv: [findmnt, -no, OPTIONS, /]
+      register: root_options
+      changed_when: false
+      check_mode: false
+      tags: [preflight]
+
+    - name: Refuse a start while the SSD root is read-only
+      ansible.builtin.assert:
+        that: "'rw' in root_options.stdout.split(',')"
+      tags: [preflight]
+
+    - name: Check the MQTT broker is healthy
+      ansible.builtin.command:
+        argv: [docker, inspect, --format, '{{ "{{.State.Health.Status}}" }}', mosquitto]
+      register: broker_health
+      changed_when: false
+      check_mode: false
+      tags: [preflight]
+
+    - name: Refuse a start before MQTT is ready
+      ansible.builtin.assert:
+        that: broker_health.stdout | trim == 'healthy'
+      tags: [preflight]
+
+    - name: Verify configured network matches its own coordinator backup
+      ansible.builtin.command:
+        argv:
+          - python3
+          - -c
+          - |
+            import json, yaml
+            c = yaml.safe_load(open('/opt/stack/zigbee2mqtt/data/configuration.yaml'))
+            b = json.load(open('/opt/stack/zigbee2mqtt/data/coordinator_backup.json'))
+            a = c['advanced']
+            assert c['serial']['port'] == '/dev/serial/by-id/usb-ITead_Sonoff_Zigbee_3.0_USB_Dongle_Plus_<DONGLE_SERIAL>-if00-port0'
+            assert c['serial']['adapter'] == 'zstack'
+            assert c['permit_join'] is False
+            assert int(a['channel']) == int(b['channel'])
+            assert int(a['pan_id']) == int(b['pan_id'], 16)
+            assert bytes(a['ext_pan_id']) == bytes.fromhex(b['extended_pan_id'])
+            assert bytes(a['network_key']) == bytes.fromhex(b['network_key']['key'])
+            print('existing network parameters match backup; joining disabled')
+      changed_when: false
+      check_mode: false
+      no_log: true
+      tags: [preflight]
+
+    - name: Create root-only Zigbee data backup directory
+      ansible.builtin.file:
+        path: "{{ z2m_backup_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+      tags: [backup]
+
+    - name: Create private archive destination only when absent
+      ansible.builtin.copy:
+        dest: "{{ z2m_backup_archive }}"
+        content: ''
+        owner: root
+        group: root
+        mode: '0600'
+        force: false
+      tags: [backup]
+
+    - name: Read existing Zigbee backup metadata
+      ansible.builtin.stat:
+        path: "{{ z2m_backup_archive }}"
+        get_checksum: false
+      register: z2m_backup_before
+      tags: [backup]
+
+    - name: Archive the exact existing Zigbee network data before startup
+      ansible.builtin.command:
+        argv: [tar, -czf, "{{ z2m_backup_archive }}", -C, /opt/stack/zigbee2mqtt, data]
+      when: z2m_backup_before.stat.size == 0
+      tags: [backup]
+
+    - name: Verify archive integrity and complete readable listing
+      ansible.builtin.command:
+        argv: [tar, -tzf, "{{ z2m_backup_archive }}"]
+      changed_when: false
+      tags: [backup]
+
+    - name: Read archive protection
+      ansible.builtin.stat:
+        path: "{{ z2m_backup_archive }}"
+        get_checksum: false
+      register: z2m_backup_after
+      tags: [backup]
+
+    - name: Refuse startup without a private nonempty network-data backup
+      ansible.builtin.assert:
+        that:
+          - z2m_backup_after.stat.size > 0
+          - z2m_backup_after.stat.mode == '0600'
+      tags: [backup]
+
+    - name: Inspect existing container state
+      ansible.builtin.command:
+        argv: [docker, inspect, --format, '{{ "{{.State.Status}}" }}', zigbee2mqtt]
+      register: z2m_state_before
+      changed_when: false
+      check_mode: false
+      tags: [start]
+
+    - name: Start the existing stopped container without recreating it
+      ansible.builtin.command:
+        argv: [docker, start, zigbee2mqtt]
+      when:
+        - not ansible_check_mode
+        - z2m_state_before.stdout | trim != 'running'
+      tags: [start]
+
+    - name: Wait for Zigbee2MQTT to become healthy
+      ansible.builtin.command:
+        argv: [docker, inspect, --format, '{{ "{{.State.Health.Status}}" }}', zigbee2mqtt]
+      register: z2m_health
+      until: z2m_health.stdout | trim == 'healthy'
+      retries: 36
+      delay: 5
+      changed_when: false
+      when: not ansible_check_mode
+      tags: [start]
+
+    - name: Confirm the running container did not enable pairing
+      ansible.builtin.command:
+        argv:
+          - python3
+          - -c
+          - |
+            import yaml
+            c = yaml.safe_load(open('/opt/stack/zigbee2mqtt/data/configuration.yaml'))
+            assert c['permit_join'] is False
+            print('permit_join remains false')
+      changed_when: false
+      when: not ansible_check_mode
+      tags: [start]

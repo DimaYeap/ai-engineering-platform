@@ -1,0 +1,47 @@
+---
+# Reviewed excerpt from a privately operated Ansible repository.
+# Logic is unchanged. Angle-bracket values replace real device serials,
+# partition IDs and local mount paths and must be supplied per installation.
+# This is an excerpt for review, not a deployable platform.
+- name: create backup target directory
+  ansible.builtin.file:
+    path: "{{ stack_backup_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0750'
+
+- name: deploy backup script
+  ansible.builtin.template:
+    src: stack-backup.sh.j2
+    dest: /usr/local/sbin/stack-backup.sh
+    owner: root
+    group: root
+    mode: '0750'
+
+- name: deploy backup service unit
+  ansible.builtin.template:
+    src: stack-backup.service.j2
+    dest: /etc/systemd/system/stack-backup.service
+    owner: root
+    group: root
+    mode: '0644'
+  notify: reload systemd
+
+- name: deploy backup timer unit
+  ansible.builtin.template:
+    src: stack-backup.timer.j2
+    dest: /etc/systemd/system/stack-backup.timer
+    owner: root
+    group: root
+    mode: '0644'
+  notify: reload systemd
+
+- name: reload systemd before enabling the timer
+  ansible.builtin.meta: flush_handlers
+
+- name: enable and start backup timer
+  ansible.builtin.systemd_service:
+    name: stack-backup.timer
+    enabled: true
+    state: started

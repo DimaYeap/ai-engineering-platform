@@ -1,0 +1,34 @@
+# Managed by Ansible (role mosquitto). Changes are overwritten.
+# Reviewed excerpt; comments translated from the original German.
+services:
+  mosquitto:
+    image: {{ mosquitto_image }}
+    container_name: mosquitto
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      # Do not mount config as :ro - the image's entrypoint tries to chown
+      # /mosquitto/config and would otherwise write "Read-only file system"
+      # on every start. Ansible already sets the permissions correctly (UID 1883).
+      - ./config:/mosquitto/config
+      - ./data:/mosquitto/data
+      - ./log:/mosquitto/log
+      - /etc/localtime:/etc/localtime:ro
+    healthcheck:
+      # A real round trip with QoS 1: waits for the broker's PUBACK and thereby
+      # proves broker, authentication and ACL in a single step. The topic sits
+      # under homeassistant/ on purpose, because the ACL only permits
+      # zigbee2mqtt/# and homeassistant/#. $SYS would be denied (exit 27).
+      # Not retained, so it has no side effect on HA discovery.
+      test: ["CMD-SHELL", "mosquitto_pub -h 127.0.0.1 -p {{ mosquitto_port }} -u {{ mosquitto_users[0].name }} -P \"$$MOSQ_HC_PW\" -q 1 -t homeassistant/healthcheck/mosquitto -m ok >/dev/null 2>&1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    environment:
+      MOSQ_HC_PW: "${MOSQ_HC_PW:?}"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

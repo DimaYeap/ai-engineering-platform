@@ -1,0 +1,40 @@
+---
+# Reviewed excerpt from a privately operated Ansible repository.
+# Logic is unchanged; comments are translated from the original German.
+# Secret values never appear here: credentials and Zigbee network parameters
+# are SOPS-encrypted and referenced only as variables.
+# This is an excerpt for review, not a deployable platform.
+- name: IoT core services
+  hosts: iot_node
+  become: true
+  gather_facts: true
+
+  pre_tasks:
+    # Secrets are decrypted locally on the control host and passed to the roles
+    # in memory only. Nothing is written to disk in plaintext, neither here nor
+    # on the target host.
+    - name: decrypt stack secrets
+      ansible.builtin.command:
+        argv:
+          - sops
+          - --decrypt
+          - --output-type
+          - json
+          - "{{ playbook_dir }}/../secrets/stack.sops.yml"
+      delegate_to: localhost
+      become: false
+      register: stack_secrets_raw
+      changed_when: false
+      check_mode: false
+      no_log: true
+
+    - name: register stack secrets
+      ansible.builtin.set_fact:
+        stack_secrets: "{{ stack_secrets_raw.stdout | from_json }}"
+      no_log: true
+
+  roles:
+    - role: mosquitto
+    - role: zigbee2mqtt
+    - role: homeassistant
+    - role: stack_backup
