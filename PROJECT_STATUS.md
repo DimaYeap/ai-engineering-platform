@@ -2,7 +2,7 @@
 
 [Portfolio overview](README.md) · [Roadmap](ROADMAP.md) · [As-built architecture](architecture/current-architecture.md) · [Agent planning](agents/planned-agents/README.md)
 
-**Reference date: December 14, 2026.** The status below combines dated operating observations, implementation evidence and named historical acceptance tests. The documentation pass repeated selected read-only checks: ACC state, Prometheus target health, gateway and dispatch unit metadata, and export mount presence. It did not trigger a task, alert, inference request, restore, relay action or wake. Refresh the operating column before release.
+**Reference date: December 14, 2026.** A final read-only verification pass was repeated immediately before this release candidate was assembled. The status below combines dated operating observations, implementation evidence and named historical acceptance tests. The documentation pass repeated selected read-only checks: ACC state, Prometheus target health, gateway and dispatch unit metadata, and export mount presence. It did not trigger a task, alert, inference request, restore, relay action, mount or wake. The GPU worker was not probed at all, so its absence from the scrape list says nothing about its power state. Refresh the operating column before release.
 
 | Status | Meaning |
 | --- | --- |
@@ -30,15 +30,15 @@
 | Backup jobs and recovery drills | Implemented | Live: Pi backup timer in report | Verified incident image and Zigbee archive; recurring end-to-end restores Not Verified. |
 | Home Assistant, Zigbee2MQTT, Mosquitto and Runtipi | Implemented and Verified for core IoT | Live: core IoT | Core containers healthy; Runtipi is separate. Convenience-app health not included in that check. |
 | ESPHome energy telemetry and relay safeguards | Implemented | Live: telemetry | Measurements available; safeguard is reactive. A live relay actuation was not exercised. |
-| Prometheus and Grafana | Implemented and Verified | Live | Five of five targets up; Grafana responsive. |
+| Prometheus and Grafana | Implemented and Verified | Live | Five of five targets up at the final read-only check — host metrics for all three Linux nodes plus Home Assistant and the LiteLLM gateway. Grafana answered its health endpoint. |
 | Alertmanager and notification integrations | Implemented and Verified | Live: Alertmanager | Historically Verified scoped delivery, including Home Assistant and ntfy paths; not replayed on the reference date. |
 | ThinkPad kiosk | Implemented and Verified | Live in status report | Two displays, Grafana and ACC office; restored output mapping accepted. |
 | Plane · backlog | Implemented and Verified | Live | Readable in status report. Earlier ACC creation and assigned-item readback are separate evidence. |
 | Shared Obsidian vault and Git · knowledge and history | Implemented | Shared working records | Handoffs, runbooks and commits available. Knowledge-validation cleanup remains in the backlog. |
 | Hermes Agent · Atlas, Kim, Quinn | Implemented and Verified for profiles | Live: profiles observed | Registry and activity readback; profile availability does not imply a running task. |
-| OpenClaw · Ava, planning and reviews | Implemented | Paused: automatic dispatch | OpenClaw service and both delegation timers inactive and disabled. A separate Hermes gateway does not prove a replacement Ava workflow. |
+| OpenClaw · Ava, planning and reviews | Implemented | Paused: automatic dispatch | The OpenClaw gateway unit and both delegation-bridge timers were confirmed **disabled** at the final read-only check. A separate read-only timer that mirrors Ava's persona into a versioned repository is active; it is bookkeeping, not dispatch, and does not route work. A separate Hermes gateway does not prove a replacement Ava workflow. |
 | Ava → Kim / Quinn local handoff bridge | Implemented | Paused | Historically Verified for scoped delegations; references, review and retry behavior documented. No current end-to-end dispatch claim. |
-| ACC dashboard, collector and shared live state | Implemented and Verified | Live | Backend, collector and live state confirmed; combines host, agent, model, resource and energy information. |
+| ACC dashboard, collector and shared live state | Implemented and Verified | Live: backend and collector units active | Backend, collector and live state confirmed; combines host, agent, model, resource and energy information. |
 | ACC Agent Registry, SSE and 3D office view | Implemented and Verified | Live: deployed ACC and office view | Configured four-agent registry; same state for both views. The documentation pass read the state endpoint, not a new SSE/browser acceptance cycle. |
 | ACC Task Ledger, Plane control and audit | Implemented | Live: ACC read path | Historically Verified assigned work-item creation and audited Grafana restart. Legacy task mutations are demo-only; no fresh control action, automatic dispatch or general runner established. |
 | Ollama local inference | Implemented and Verified | Live: service | Local generation and embedding classes configured. No fresh generation request or benchmark. |

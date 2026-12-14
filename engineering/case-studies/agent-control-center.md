@@ -16,7 +16,7 @@ FastAPI exposes the state and a Server-Sent Events stream. React and TypeScript 
 
 ## Agent Contributions
 
-Atlas connected the Prometheus and runtime read adapters, worked on registry and state behavior, and integrated the real 3D office view with the deployed frontend and T430 kiosk. Atlas also implemented and tested the restricted Plane work-item path and audited service action. The existing room renderer was reused rather than authored for this project; its origin and asset rights are assessed separately from the integration described here.
+Atlas connected the Prometheus and runtime read adapters, worked on registry and state behavior, and integrated the real 3D office view with the deployed frontend and T430 kiosk. Atlas also implemented and tested the restricted Plane work-item path and audited service action. The existing room renderer was reused rather than authored for this project. Its origin and asset rights are assessed separately from the integration described here, and the outcome of that review is recorded in [a decision record](../architecture-decisions/3d-office-renderer-provenance.md).
 
 ## My Role
 

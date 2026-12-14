@@ -35,7 +35,7 @@ The Prometheus adapter reads host and energy series; the Hermes adapter reads ag
 
 | Excluded | Reason |
 | --- | --- |
-| The 3D office renderer, its scene, textures, fonts and bundled dependency | Origin and asset rights are unresolved. The bundled renderer's own licence does not establish rights to the surrounding scene or assets. No replacement renderer was built. |
+| The 3D office renderer and its scene | Rights review found the bundled Three.js dependency MIT-licensed and clear, and found that **no model, texture or font asset exists at all** — the room is generated from library primitives. What remains unresolved is the scene code's own lineage, so it stays unpublished. See the [decision record](../engineering/architecture-decisions/3d-office-renderer-provenance.md). No replacement renderer was built. |
 | The application factory, configuration module and control routes | They contain host addresses, token handling and the request-source authorization logic. Publishing the exact authorization internals would disclose exploitable detail. |
 | The demonstration module and legacy task-mutation handlers | Not representative of the real service; the legacy mutation endpoints are demonstration-only in live mode. |
 | Further adapters and two further tests | Their imports depend on the unpublished configuration module and adapters, so publishing them would ship tests that cannot run. |
