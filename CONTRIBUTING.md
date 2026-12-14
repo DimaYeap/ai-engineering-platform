@@ -12,6 +12,6 @@ python3 -m pip install -r control-center/requirements-test.txt     # then, from 
 python3 -m pytest tests -q                                         # published adapter extracts
 ```
 
-Both suites run in CI on every push and pull request.
+Both suites run in CI on every push and pull request, on a clean interpreter. Run the second one in a fresh virtual environment rather than a development interpreter: a development environment usually already has these packages, which hides a missing entry in the requirements file.
 
 These checks verify required documents and case studies, relative links and heading anchors, Mermaid diagram presence and the agreement between embedded and standalone diagrams, image metadata and captions, the published 3D scene's freedom from network loading, external asset loaders and binary assets, the vendored Three.js licence, the README development-state label and word budget, and the absence of network identifiers, private paths, internal hostnames and key material across every text file in the repository, not only the Markdown. They do not test a product or a demonstration.

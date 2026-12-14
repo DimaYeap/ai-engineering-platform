@@ -1,3 +1,14 @@
 # Dependencies for the one published, runnable extract test.
 # Pinned to the minor versions the deployed service was verified against.
+#
+# pydantic is required because the adapter under test imports the state
+# schemas. A previous revision listed only pytest; that was incomplete and
+# passed locally only because the development interpreter already had pydantic
+# installed. CI on a clean interpreter is what surfaced the gap.
 pytest~=8.3
+pydantic~=2.9
+
+# Other published extracts import httpx (Prometheus adapter), SQLAlchemy
+# (state and persistence) and psutil (collector). The published test does not
+# exercise those paths, so they are deliberately not installed here; running
+# them would need those packages as well.
