@@ -1,31 +1,67 @@
-# Project status: design versus observed baseline
+# Platform status and validation
 
-Status applies to the bounded component in each row. **IMPLEMENTED** means code or configuration exists; **VERIFIED** means the named check succeeded, not that every integration or operating mode is validated; **IN PROGRESS** means partial implementation; **PLANNED** means proposed without confirmed implementation; **BLOCKED** means a dependency prevents use; **PAUSED** means previously implemented but disabled or deferred; **UNKNOWN** means insufficient evidence. Historical acceptance is explicitly labeled. Plans are not release commitments.
+[Portfolio overview](README.md) · [Roadmap](ROADMAP.md) · [As-built architecture](architecture/current-architecture.md) · [Agent planning](agents/planned-agents/README.md)
 
-| Component | Description | Planned | Current Status | Implementation Evidence | Validation Status | Dependencies | Next Milestone |
-|---|---|---|---|---|---|---|---|
-| ACC backend and state API | Dashboard read model | Yes | VERIFIED | Deployed service and state handlers | Live health and state returned HTTP 200 | Collector | M1: version snapshot schema |
-| Dashboard and 3D view | Monitor; no dispatch from 3D | Yes | IMPLEMENTED | React dashboard and view share state | UI not re-run in review | State API, WebGL optional | M1: replay a synthetic snapshot |
-| Agent registry | Static agents and node bindings | Yes | VERIFIED | Config-backed registry | Live readback | Operator-maintained config | M1: separate capabilities from availability |
-| Task ledger and API | Persist records and transitions | Yes | IMPLEMENTED | SQLite models and task handlers | Historical transition and persistence tests; no new writes | SQLite | M1: version task and event contracts |
-| Durable execution queue | Lease, retry and reconcile jobs | Yes | PLANNED | Ledger is not an execution queue | Not tested | Task contract | M1: idempotency and recovery |
-| Cross-runtime dispatch | Uniform submit and result semantics | Yes | IN PROGRESS | Adapter protocol and monitoring paths; dispatch adapters incomplete | No current end-to-end live dispatch | Queue, adapter contracts | M2: one tested execution adapter |
-| Backlog integration | Work item creation and assignment | Yes | VERIFIED | Separate connector, not invocation | Historical live write and destination readback; backlog read only now | Plane, scoped identity | M1: verify in disposable project |
-| Delegation prototype | Task and review handoff | Historical | PAUSED | Earlier local handoff prototype | Historical acceptance only | Dispatch and review contracts | M2: decide replacement path |
-| Routing | Choose eligible agent and compute node | Yes | IN PROGRESS | Historical explicit assignee routing, not general scheduler | Dynamic scheduling not verified | Registry, queue, policy | M2: deterministic routing fixture |
-| Lifecycle | Heartbeats vs execution control | Yes | IN PROGRESS | Activity signals and status; no common start/stop gate demonstrated | Live status read only | Runtime adapters | M2: heartbeat and cancellation contract |
-| Monitoring | Linux, host and selected energy/usage signals | Yes | VERIFIED | Central collector and Prometheus adapter | Live state and Prometheus readiness | Exporters, reachable nodes | M1: freshness contracts |
-| Audit and logging | Record selected control outcomes | Yes | VERIFIED | Audit handlers and log view | Historical acceptance; not tamper-evident | Control API | M2: correlate writes to readbacks |
-| Evaluation | Regression suites and agent quality evaluation | Yes | IN PROGRESS | Component tests and private research acceptance artifacts, no validated platform-wide evaluator | Offline example tested; no cross-agent quality score | Stable fixtures, trace contracts | M3: small fixed evaluation set |
-| Authorization | Server-side checks, scoped actions | Yes | IN PROGRESS | Token checks and selected administrative gates | Historical allowed and denied outcomes; no platform-wide proof | Identities and policy | M2: per-action allow/deny tests |
-| Human review | Explicit approvals, review and escalation | Yes | IN PROGRESS | Bounded action checks and historical bridge stages | Historical scoped checks; uniform approval service not verified | Identities, audit | M2: fail closed on missing approval |
-| Isolation | Separate context from enforced runtime boundaries | Yes | IN PROGRESS | A bounded worker fixture was tested historically | General runtime isolation not established | Scoped identities, deployment | M2: explicit threat model and acceptance matrix |
-| Data handoff | Owner approval and constrained execution | Yes | BLOCKED | Historical acceptance of a read-only handoff | Current release not established by the public evidence | Data owner approval and boundary validation | M2: verify scope before consuming |
-| Error handling | Stale state, conflicts, historical review retry | Yes | IMPLEMENTED | State, task and bridge code paths | Historical component evidence; no new fault injection | Stable events | M1: synthetic timeout and retry tests |
-| Communication | Snapshot stream and proposed runtime events | Yes | IN PROGRESS | SSE implemented; earlier handoff is historical | State endpoint observed; stream not separately retested | Backend, runtime events | M2: bounded adapter/event contract |
-| Inference | Local model inventory and gateway | Yes | VERIFIED | Ollama and LiteLLM services | Liveness/inventory only; no new generation, external routing or failover | Model service, gateway | M3: approved routing and failover benchmark |
-| GPU worker | Heterogeneous compute and energy visibility | Yes | IN PROGRESS | Configured capability; no fresh worker telemetry in observed state | No wake or workload run in review | Worker availability, policy | M3: validate one supervised worker run |
-| Knowledge management | Controlled shared knowledge and retrieval | Yes | IN PROGRESS | Local curated knowledge and historical indexing | No current shared memory pilot validated | Data governance | M3: define access and evaluation before pilot |
-| Event bus, policy engine, signed approvals | Separate durable events and control policy | Yes | PLANNED | Target architecture only for ACC integration | Not validated | Core contracts, operator approval | M2: establish need before adding services |
-| Work-plane and harness pilots | Optional tools and framework adapters | Conditional | PLANNED | Design candidates; not part of baseline | No comparative acceptance | M1 and M2 baselines | M3: measurable decision criteria |
-| Comprehensive roster | Reconcile every planning entry with a runtime | Yes | UNKNOWN | Plans and deployed registry are different inventories | Full planning roster not independently recovered | Authoritative roster | Reconcile before broad fleet claims |
+**Reference date: December 14, 2026.** The status below combines dated operating observations, implementation evidence and named historical acceptance tests. The documentation pass repeated selected read-only checks: ACC state, Prometheus target health, gateway and dispatch unit metadata, and export mount presence. It did not trigger a task, alert, inference request, restore, relay action or wake. Refresh the operating column before release.
+
+| Status | Meaning |
+| --- | --- |
+| **Implemented and Verified** | The implementation exists and the specific stated acceptance criterion has evidence. |
+| **Implemented** | Source, configuration or deployment exists; this label alone makes no end-to-end claim. |
+| **Historically Verified** | A prior dated test established the stated behavior. No claim that it still runs. |
+| **Live** | Observed operating within the stated read-only scope on the reference date. |
+| **In Progress** | Work is under way; acceptance is incomplete. |
+| **Paused** | An existing execution path is deliberately inactive or not mounted in the observed baseline. |
+| **Blocked** | A named prerequisite or evidence gate prevents the stated outcome. |
+| **Planned** | Documented intent, not deployed capability. |
+| **Not Verified** | No adequate evidence for the stated criterion or present operating state. |
+
+## Deployed platform and acceptance boundaries
+
+| Area and component | Implementation | Operation on reference date | Validation and remaining boundary |
+| --- | --- | --- | --- |
+| BOSGAME M5 · AI hub | Implemented and Verified | Live | Host metrics, ACC, Ollama and LiteLLM service metadata observed. |
+| ThinkPad T430 · operations | Implemented and Verified | Live | Host metrics and services recorded; kiosk mapping has separate acceptance. |
+| Raspberry Pi 4 · IoT and USB SSD | Implemented and Verified | Live | Healthy core services and read-write SSD root in the December report. |
+| Windows GPU worker · ComfyUI and remote access | Implemented | Not Verified | Remote access Historically Verified; GPU peer offline in the report. That does not determine its power state. ComfyUI is documented on the node; no current job ran for this check. |
+| Tailscale, SSH, Git and Ansible | Implemented and Verified | Live | Managed service configuration and tested deployments; not a new whole-estate access audit. |
+| Docker Compose, SOPS and age | Implemented and Verified | Live | Core deployment and encrypted configuration verified by scoped deployments. Repeat `changed=0` is play-specific. |
+| Pi USB-SSD recovery and IoT resume | Implemented and Verified | Live | Historically Verified recovery of existing boot and IoT state; not a fresh restore of every backup. |
+| Backup jobs and recovery drills | Implemented | Live: Pi backup timer in report | Verified incident image and Zigbee archive; recurring end-to-end restores Not Verified. |
+| Home Assistant, Zigbee2MQTT, Mosquitto and Runtipi | Implemented and Verified for core IoT | Live: core IoT | Core containers healthy; Runtipi is separate. Convenience-app health not included in that check. |
+| ESPHome energy telemetry and relay safeguards | Implemented | Live: telemetry | Measurements available; safeguard is reactive. A live relay actuation was not exercised. |
+| Prometheus and Grafana | Implemented and Verified | Live | Five of five targets up; Grafana responsive. |
+| Alertmanager and notification integrations | Implemented and Verified | Live: Alertmanager | Historically Verified scoped delivery, including Home Assistant and ntfy paths; not replayed on the reference date. |
+| ThinkPad kiosk | Implemented and Verified | Live in status report | Two displays, Grafana and ACC office; restored output mapping accepted. |
+| Plane · backlog | Implemented and Verified | Live | Readable in status report. Earlier ACC creation and assigned-item readback are separate evidence. |
+| Shared Obsidian vault and Git · knowledge and history | Implemented | Shared working records | Handoffs, runbooks and commits available. Knowledge-validation cleanup remains in the backlog. |
+| Hermes Agent · Atlas, Kim, Quinn | Implemented and Verified for profiles | Live: profiles observed | Registry and activity readback; profile availability does not imply a running task. |
+| OpenClaw · Ava, planning and reviews | Implemented | Paused: automatic dispatch | OpenClaw service and both delegation timers inactive and disabled. A separate Hermes gateway does not prove a replacement Ava workflow. |
+| Ava → Kim / Quinn local handoff bridge | Implemented | Paused | Historically Verified for scoped delegations; references, review and retry behavior documented. No current end-to-end dispatch claim. |
+| ACC dashboard, collector and shared live state | Implemented and Verified | Live | Backend, collector and live state confirmed; combines host, agent, model, resource and energy information. |
+| ACC Agent Registry, SSE and 3D office view | Implemented and Verified | Live: deployed ACC and office view | Configured four-agent registry; same state for both views. The documentation pass read the state endpoint, not a new SSE/browser acceptance cycle. |
+| ACC Task Ledger, Plane control and audit | Implemented | Live: ACC read path | Historically Verified assigned work-item creation and audited Grafana restart. Legacy task mutations are demo-only; no fresh control action, automatic dispatch or general runner established. |
+| Ollama local inference | Implemented and Verified | Live: service | Local generation and embedding classes configured. No fresh generation request or benchmark. |
+| LiteLLM, PostgreSQL and external routes | Implemented and Verified | Live: gateway and scrape target | Config and historical route decisions; endpoint health does not validate every external provider, model or fallback today. |
+| Historical local/remote fallback for Ava | Implemented | Paused with Ava dispatch | Historically Verified within Ava’s scoped gateway path. General routing/evaluation remains planned. |
+| Wi-Fi wake sender | Implemented and Verified | Not Verified on reference date | Two S3 tests Historically Verified. Only S3 wake has been verified; no fresh power or wake check. |
+| Kim’s historical data pipeline and provenance | Implemented and Verified for named artifacts | Not Verified: active job | Independently checked historical release content; no public dataset and no claim that all research windows are approved. |
+| Dedicated read-only research export | Implemented and Verified | **Blocked**: mount unit loaded but inactive | Historically Verified **28/28** access checks, **112,358 of 112,358** independently verified files and **15/15** independent worker probes. The scoped data-owner approval record still binds the exact snapshot and worker and covers **18 of 139** candidate pair-years. The snapshot is not mounted, so the data cannot currently be read and no wider authorization exists. |
+| Permissions, human approvals and agent isolation | Implemented: scoped controls | Live: policy and role boundaries | Worker isolation Historically Verified; full runtime isolation Not Verified. Release ownership, human approval and execution credentials are distinct. |
+| Multi-symbol replay engine | Implemented and Verified | Not Verified: no launch in this check | The engine itself exists and was accepted. Implementation is distinct from the three rows below. |
+| Multi-symbol fixture and regression tests | Implemented and Verified for fixtures | Historical test result | Controlled fixture runs with deterministic repeat artifacts and a passing regression suite in the readiness record. A fixture pass is not a historical run. |
+| Historical multi-symbol execution | In Progress | **Blocked** | No accepted historical multi-symbol run exists in the cited readiness record. General development of the capability continues; the concrete historical execution stays Blocked while its gates are unmet. |
+| Readiness and data approvals for historical replay | In Progress | **Blocked** | Research-specific readiness gates and authorized historical inputs are open. The scoped export approval does not cover them, and verifying them is a separate step from running the engine. |
+| Kim’s reproducible decision diagnostics | Implemented and Verified | Historical development result | Stop-reason counts in the [diagnostic case study](engineering/case-studies/research-pipeline-diagnostics.md). Performance and out-of-sample validation Not Verified by that run. |
+
+## Target capabilities and planning gaps
+
+| Scope | Implementation | Operating status | Next evidence |
+| --- | --- | --- | --- |
+| Controlled Task API, durable queue, runtime adapters and agent messaging | Planned | Not deployed as a common execution platform | Contract, denied actions, deduplication, recovery and destination readback. |
+| Agent expansion, capability registry and framework choices | Planned | Four existing agents in the runtime registry | Versioned approved roster; roles and components separated. The December 12 planning table is available: 21 entries comprising four existing agents, fifteen planned roles and two open system components, of which eleven roles and both components are published. |
+| Broader model routing, fallback, evaluation and resource accounting | Planned | Scoped gateway precedent only | Reproducible routing and failure evaluation with approved data and budgets. |
+| GPU resource scheduling and demand management | Planned | S3 primitive Historically Verified | Capacity and recovery behavior at a supervised scheduling boundary. |
+| Platform-wide policy, audit and isolation | Planned | Scoped protections exist | Proven policy enforcement across runtimes and protected actions. |
+
+The 21-entry figure concerns the planning table only. It is not the four-agent live registry, not the backlog’s knowledge-validation issue, and not any count of validator findings. Planned roles carry a planning-stage framework column rather than a binding implementation decision, and the two proposed role consolidations remain undecided. See [planned roles and open components](agents/planned-agents/README.md).

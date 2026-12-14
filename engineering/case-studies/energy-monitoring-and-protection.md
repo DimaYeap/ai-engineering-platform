@@ -1,0 +1,31 @@
+# Energy monitoring and protection
+
+[Portfolio overview](../../README.md#engineering-case-studies) · [Platform status](../../PROJECT_STATUS.md)
+
+## Problem
+
+The devices that report power also expose relays. A generic power-saving rule can interrupt an infrastructure service or an active device.
+
+## Engineering Decision
+
+I separated measurement from switching authority. Infrastructure outlets are subject to a no-switch-off rule. An explicitly controlled, non-infrastructure load has a separate approval and power check.
+
+## Implementation
+
+ESPHome outlets send instantaneous power and cumulative energy to Home Assistant. Prometheus collects the allowed measurements; Grafana displays them. An Ansible-managed Home Assistant safeguard observes an off event on a protected outlet, attempts to restore power and notifies the operator. Switching the separately controlled outlet requires explicit human approval and an immediately preceding reading under **5 W**.
+
+## Agent Contributions
+
+Atlas integrated the Home Assistant energy metrics and encoded the protected-outlet safeguard in the managed configuration.
+
+## My Role
+
+I set the hard switching boundaries and retain authority over any action that requires explicit approval. A watt reading is an input to the decision, not an authorization.
+
+## Validation and Results
+
+Energy data feeds the shared dashboards. The protection behavior is documented in the deployed configuration; no protected outlet was deliberately switched to test this portfolio. A reactive restore is not a physical interlock or a guarantee of uninterrupted power.
+
+## Lessons Learned
+
+Make dangerous actions harder to express than safe observations. A status view should expose power without inferring which actions are allowed.
