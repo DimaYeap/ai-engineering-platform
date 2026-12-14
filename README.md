@@ -126,7 +126,7 @@ Earlier acceptance verified a scoped Plane work-item action and an audited servi
 - **Distributed operation:** metrics and alerts stay on the T430; the Pi controls IoT and sends the GPU wake request; the M5 handles agent and inference services.
 - **Evidence-based AI workflows:** separate access tests from data authorization, fixture reproducibility from historical validation, and decision diagnostics from performance.
 
-Reviewed extracts from the real deployment are published alongside the write-ups: [infrastructure roles, playbooks and Compose templates](infrastructure/README.md) and the [monitoring configuration and kiosk dashboards](observability/README.md). They are excerpts from a private installation, not a deployable platform, and identifiers that would expose the deployment are redacted in place.
+Reviewed extracts from the real deployment are published alongside the write-ups: [infrastructure roles, playbooks and Compose templates](infrastructure/README.md), the [monitoring configuration and kiosk dashboards](observability/README.md), the [ACC state model, read API and telemetry adapters](control-center/README.md), and the [agent workflow and validation practice](workflows/README.md) behind them. They are excerpts from a private installation, not a deployable platform, and identifiers that would expose the deployment are redacted in place.
 
 ## Engineering Case Studies
 
