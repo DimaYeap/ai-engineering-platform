@@ -21,6 +21,12 @@ Stating these explicitly is part of the security model rather than an omission:
 
 ## Disclosure boundaries
 
-This documentation candidate contains no production configuration, raw data or captured UI assets. Any later excerpt, screenshot or code release needs separate review for rights, provenance and indirect identification, including visible UI, metadata and embedded identifiers. The published documentation must not include address maps, account names, attendance details, credential material, source datasets or switching topology. The internal evidence register stays outside the publication tree. Do not use production input to demonstrate the portfolio without explicit approval.
+This repository contains, by deliberate decision and after individual review:
+
+- Redacted extracts of real application source, including the ACC state model, read API, telemetry adapters and the 3D office scene.
+- Redacted extracts of real infrastructure configuration: Ansible roles and playbooks, Compose templates, the Prometheus scrape configuration and Grafana dashboard definitions.
+- Genuine screenshots of the running system, reviewed for visible content and stripped of metadata.
+
+It contains no production credentials, tokens or key material, no encrypted secrets or their recipients, no inventories or host variables, no confidential raw data, and no outlet-to-equipment mapping. Addresses, MAC addresses, account names, private paths and entity identifiers are replaced by placeholders throughout; the published extracts therefore cannot be applied against the real installation. Every further excerpt, screenshot or code release needs the same review for rights, provenance and indirect identification, including visible UI, metadata and embedded identifiers. The published documentation must not include address maps, account names, attendance details, credential material, source datasets or switching topology. The internal evidence register stays outside the publication tree. Do not use production input to demonstrate the portfolio without explicit approval.
 
 No open-source license is granted by this repository. License selection is an explicit owner decision and has not been made.

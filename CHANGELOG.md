@@ -2,6 +2,13 @@
 
 [Portfolio overview](README.md)
 
+## December 14, 2026 — 3D office view published
+
+- Published the deployed 3D office view: scene, React wrapper, stylesheet and type declaration, with Three.js vendored locally under MIT and its licence retained verbatim. The scene was generated with Claude at the project owner's direction and integrated by Atlas; that attribution travels in every file header.
+- Resolved the renderer provenance decision record. The scene is procedural with no external model, texture or font, and loads nothing from the network; those properties are now asserted by the test suite.
+- Added a live capture of the running 3D view, taken read-only without altering any agent or hardware state.
+- Corrected four statements: the security disclosure paragraph now describes the material actually published; the GPU worker is described by observed telemetry rather than an inferred power state; the shared-state guarantee is stated as structural rather than frame-synchronous; and CI now runs the published adapter tests alongside the documentation checks.
+
 ## December 14, 2026 — final portfolio structure
 
 - Rebuilt the repository around the full platform instead of the Agent Control Center alone, and adopted the final documentation layout with architecture, agents, engineering, inference and case-study sections.

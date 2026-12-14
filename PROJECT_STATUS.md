@@ -23,7 +23,7 @@
 | BOSGAME M5 · AI hub | Implemented and Verified | Live | Host metrics, ACC, Ollama and LiteLLM service metadata observed. |
 | ThinkPad T430 · operations | Implemented and Verified | Live | Host metrics and services recorded; kiosk mapping has separate acceptance. |
 | Raspberry Pi 4 · IoT and USB SSD | Implemented and Verified | Live | Healthy core services and read-write SSD root in the December report. |
-| Windows GPU worker · ComfyUI and remote access | Implemented | Not Verified | Remote access Historically Verified; GPU peer offline in the report. That does not determine its power state. ComfyUI is documented on the node; no current job ran for this check. |
+| Windows GPU worker · ComfyUI and remote access | Implemented | Not Verified | Remote access Historically Verified. The node reported as unreachable with no telemetry at the final check, which establishes only that it did not respond: it does not determine whether the machine is off, asleep, awake without network, or unresponsive for another reason. ComfyUI is documented on the node; no job was run for this check. |
 | Tailscale, SSH, Git and Ansible | Implemented and Verified | Live | Managed service configuration and tested deployments; not a new whole-estate access audit. |
 | Docker Compose, SOPS and age | Implemented and Verified | Live | Core deployment and encrypted configuration verified by scoped deployments. Repeat `changed=0` is play-specific. |
 | Pi USB-SSD recovery and IoT resume | Implemented and Verified | Live | Historically Verified recovery of existing boot and IoT state; not a fresh restore of every backup. |

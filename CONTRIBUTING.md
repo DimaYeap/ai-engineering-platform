@@ -7,7 +7,11 @@ This repository documents a real, privately operated platform. Content is accept
 To verify the documentation locally, use Python 3.11 or newer and run the repository's own integrity checks from the repository root:
 
 ```bash
-python3 -B -m unittest discover -s tests -v
+python3 -B -m unittest discover -s tests -v                       # documentation and disclosure
+python3 -m pip install -r control-center/requirements-test.txt     # then, from control-center/
+python3 -m pytest tests -q                                         # published adapter extracts
 ```
 
-These checks verify required documents and case studies, relative links and heading anchors, Mermaid diagram presence and the agreement between embedded and standalone diagrams, the README development-state label and word budget, and the absence of network identifiers, private paths, internal hostnames and key material across every text file in the repository, not only the Markdown. They do not test a product or a demonstration.
+Both suites run in CI on every push and pull request.
+
+These checks verify required documents and case studies, relative links and heading anchors, Mermaid diagram presence and the agreement between embedded and standalone diagrams, image metadata and captions, the published 3D scene's freedom from network loading, external asset loaders and binary assets, the vendored Three.js licence, the README development-state label and word budget, and the absence of network identifiers, private paths, internal hostnames and key material across every text file in the repository, not only the Markdown. They do not test a product or a demonstration.

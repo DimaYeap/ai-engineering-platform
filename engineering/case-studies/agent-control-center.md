@@ -16,7 +16,7 @@ FastAPI exposes the state and a Server-Sent Events stream. React and TypeScript 
 
 ## Agent Contributions
 
-Atlas connected the Prometheus and runtime read adapters, worked on registry and state behavior, and integrated the real 3D office view with the deployed frontend and T430 kiosk. Atlas also implemented and tested the restricted Plane work-item path and audited service action. The existing room renderer was reused rather than authored for this project. Its origin and asset rights are assessed separately from the integration described here, and the outcome of that review is recorded in [a decision record](../architecture-decisions/3d-office-renderer-provenance.md).
+Atlas connected the Prometheus and runtime read adapters, worked on registry and state behavior, and integrated the real 3D office view with the deployed frontend and T430 kiosk. Atlas also implemented and tested the restricted Plane work-item path and audited service action. The 3D office scene was generated with Claude at my direction during ACC 0.3.0 to 0.7.2 in November 2026; Atlas integrated it into the deployed platform and wired it to the live state model. The geometry is procedural, with no external model, texture or font, and Three.js is vendored locally under MIT. The full provenance and licence review is in [a decision record](../architecture-decisions/3d-office-renderer-provenance.md).
 
 ## My Role
 
@@ -24,7 +24,7 @@ I defined the scope of the operator view, the control boundaries and the accepta
 
 ## Validation and Results
 
-The December 14 baseline showed the live backend and collector, four registry agents, and the deployed 3D office view. Earlier acceptance verified a Plane work item assigned to Ava and an audited Grafana restart. Neither confirms current agent dispatch or a general execution API, and the legacy task-mutation endpoints are demonstration-only in live mode.
+The December 14 baseline showed the live backend and collector, four registry agents, and the deployed 3D office view, which was captured live for this documentation showing four distinct agent states and an unreachable GPU worker. Earlier acceptance verified a Plane work item assigned to Ava and an audited Grafana restart. Neither confirms current agent dispatch or a general execution API, and the legacy task-mutation endpoints are demonstration-only in live mode.
 
 ## Lessons Learned
 

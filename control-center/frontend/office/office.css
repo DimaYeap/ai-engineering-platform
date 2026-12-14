@@ -1,0 +1,47 @@
+/*
+  Reviewed excerpt from the deployed Agent Control Center 3D office view.
+  Scene generated with Claude at the project owner's direction; integrated and deployed by Atlas.
+  Originally developed November 2026 (ACC 0.3.0 through 0.7.2), then integrated
+  into the deployed ACC platform. The scene is procedural: all geometry is built
+  from Three.js primitives. There are no external 3D models, textures or fonts.
+  Three.js is vendored locally under its MIT licence in ./vendor/three/.
+  Code is unchanged from the deployed version. An excerpt for review, not a
+  deployable service.
+*/
+:root {
+  --s1: #8ab7ff; --s2: #c4a4fd; --s3: #7bd1b5; --s4: #ffc98b;
+  --s5: #ff9aab; --s6: #85d9e8; --s7: #b6d687; --s8: #ecb5ee;
+  --good: #7bd1b5; --warning: #ffc98b; --critical: #ff9aab; --off: #9da2af;
+}
+.acc-office-layout { position: relative; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: radial-gradient(ellipse at 50% 45%, #282939, #15161e 77%); }
+.acc-office-scene { position: relative; width: 100%; height: clamp(370px, 66vh, 760px); overflow: hidden; }
+.acc-office-scene canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.acc-office-scene canvas:active { cursor: grabbing; }
+.acc-office-scene .office-labels { position: absolute; inset: 0; pointer-events: none; }
+.acc-office-scene .office-label, .acc-office-scene .office-board {
+  position: absolute; top: 0; left: 0; pointer-events: auto; padding: 4px 9px; white-space: nowrap;
+  background: #191b25f5; color: #f0eef9; border: 1px solid #49475e; border-radius: 8px; line-height: 1.35;
+  box-shadow: 0 2px 6px #0005; font-size: 12px;
+}
+.acc-office-scene .office-label > span, .acc-office-scene .office-board > span { display: flex; flex-direction: column; }
+.acc-office-scene .office-board { font-size: 11px; background: #242639f5; }
+.acc-office-scene .office-label:is(:hover, :focus-visible), .acc-office-scene .office-board:is(:hover, :focus-visible) { z-index: 1; border-color: var(--accent); }
+.acc-office [data-status='working'] { color: var(--s1); }
+.acc-office [data-status='online'], .acc-office [data-status='idle'] { color: var(--good); }
+.acc-office [data-status='waiting'] { color: var(--warning); }
+.acc-office [data-status='error'] { color: var(--critical); }
+.acc-office [data-status='offline'], .acc-office [data-status='unknown'] { color: var(--off); }
+.acc-office-control { border: 1px solid #49475e; border-radius: 8px; background: #232431; padding: 8px 12px; color: inherit; }
+.acc-office-control:hover { border-color: var(--accent); }
+.acc-office-detail { position: absolute; top: 12px; right: 12px; width: min(250px, 40%); max-height: calc(100% - 24px); overflow: auto; border: 1px solid #49475e; border-radius: 12px; background: #191b25fa; padding: 14px; overflow-wrap: anywhere; }
+.acc-office-detail h2 { margin: 12px 0; font-size: 20px; font-weight: 650; }
+.acc-office-detail dl { margin: 0; }
+.acc-office-detail dt { color: var(--muted); font-size: 12px; }
+.acc-office-detail dd { margin: 0 0 8px; }
+.acc-office-fallback { padding: 18px; }
+.acc-office-fallback + .acc-office-detail { position: static; width: auto; margin: 0 18px 18px; }
+.acc-office-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.acc-office-footer { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; color: var(--muted); }
+.acc-office-footer ul { display: flex; flex-wrap: wrap; gap: 5px 12px; padding: 0; margin: 0; list-style: none; }
+.acc-office-footer li::before { content: '●'; margin-right: 4px; }
+@media (max-width: 700px) { .acc-office-detail { position: static; width: auto; margin: 0 12px 12px; } }

@@ -11,11 +11,12 @@ The ACC is the operations console for the platform: one shared state snapshot as
 | Telemetry adapters | [`backend/adapters/base.py`](backend/adapters/base.py), [`backend/adapters/prometheus/adapter.py`](backend/adapters/prometheus/adapter.py), [`backend/adapters/hermes/adapter.py`](backend/adapters/hermes/adapter.py) |
 | Collector | [`collector/metrics.py`](collector/metrics.py) |
 | Frontend state model | [`frontend/types.ts`](frontend/types.ts) |
+| 3D office view | [`frontend/office/office.js`](frontend/office/office.js), [`OfficeView.tsx`](frontend/office/OfficeView.tsx), [`office.css`](frontend/office/office.css), [`office.d.ts`](frontend/office/office.d.ts), and Three.js vendored under MIT in [`frontend/office/vendor/three/`](frontend/office/vendor/three/) |
 | Test | [`tests/test_hermes_adapter.py`](tests/test_hermes_adapter.py) |
 
 ## One state, two views
 
-The design decision that shapes everything else is that the 3D office view does not build its own agent inventory. It consumes the same exported state as the dashboard. Two views that each assemble their own picture will disagree eventually, and an operator cannot tell which one is wrong. Sharing the read model makes disagreement structurally impossible.
+The design decision that shapes everything else is that the 3D office view does not build its own agent inventory. It consumes the same exported state and the same event stream as the dashboard. Two views that each assemble their own picture will disagree eventually, and an operator cannot tell which one is wrong. Sharing one read model removes that class of disagreement: both views render the same snapshot, with the same fields and the same unavailability handling. It does not make them frame-synchronous — two clients can be a moment apart while an update propagates, and a reconnecting client catches up on the next full snapshot.
 
 The same reasoning draws a hard line between observation and action. The Task Ledger is a view onto recorded state, not a worker queue, and nothing in the read path can start work.
 
@@ -35,12 +36,19 @@ The Prometheus adapter reads host and energy series; the Hermes adapter reads ag
 
 | Excluded | Reason |
 | --- | --- |
-| The 3D office renderer and its scene | Rights review found the bundled Three.js dependency MIT-licensed and clear, and found that **no model, texture or font asset exists at all** — the room is generated from library primitives. What remains unresolved is the scene code's own lineage, so it stays unpublished. See the [decision record](../engineering/architecture-decisions/3d-office-renderer-provenance.md). No replacement renderer was built. |
 | The application factory, configuration module and control routes | They contain host addresses, token handling and the request-source authorization logic. Publishing the exact authorization internals would disclose exploitable detail. |
 | The demonstration module and legacy task-mutation handlers | Not representative of the real service; the legacy mutation endpoints are demonstration-only in live mode. |
 | Further adapters and two further tests | Their imports depend on the unpublished configuration module and adapters, so publishing them would ship tests that cannot run. |
 
 Host addresses, agent state-database paths and Home Assistant entity identifiers are replaced by angle-bracket placeholders throughout.
+
+## The 3D office view
+
+The scene is procedural: the room, desks, racks and agent figures are built from Three.js primitives, with no external model, texture or font and no network loading. Agent state is expressed through posture, screen colour, a floor ring and a nameplate, and machine zones carry their own racks. `OfficeView.tsx` maps the shared state model onto those visual states and renders the nameplates as HTML overlaid on the canvas, which is why the view needs no font asset.
+
+The scene was generated with Claude at the project owner's direction and integrated by Atlas; that attribution is in each file header, and the [decision record](../engineering/architecture-decisions/3d-office-renderer-provenance.md) carries the full provenance and licence review. Three.js is vendored locally under MIT with its licence retained verbatim.
+
+The deployed interface is German-language. The code is published exactly as deployed rather than translated, because a translated copy would no longer be the thing that runs.
 
 ## Reproducing the published test
 
