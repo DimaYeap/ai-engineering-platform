@@ -24,7 +24,7 @@ I defined the scope of the operator view, the control boundaries and the accepta
 
 ## Validation and Results
 
-The December 14 baseline showed the live backend and collector, four registry agents, and the deployed 3D office view, which was captured live for this documentation showing four distinct agent states and an unreachable GPU worker. Earlier acceptance verified a Plane work item assigned to Ava and an audited Grafana restart. Neither confirms current agent dispatch or a general execution API, and the legacy task-mutation endpoints are demonstration-only in live mode.
+The December 14 baseline showed the live backend and collector, four registry agents, and the deployed 3D office view, which was captured live for this documentation showing one agent working, two idle, one runtime offline and an unreachable GPU worker. Earlier acceptance verified a Plane work item assigned to Ava and an audited Grafana restart. Neither confirms current agent dispatch or a general execution API, and the legacy task-mutation endpoints are demonstration-only in live mode.
 
 ## Lessons Learned
 

@@ -8,7 +8,7 @@ Every image in this directory is a capture of the **real, deployed** system. Non
 | --- | --- | --- |
 | `acc-overview.png` | The ACC system overview: agent fleet with live status, host CPU and memory, active-task area and compute-node telemetry | Capture of the deployed ACC taken during its documented live acceptance |
 | `acc-nodes.png` | The ACC nodes view: all four configured compute nodes with health, utilisation, uptime and reachability | Same acceptance series |
-| `acc-3d-office.png` | The deployed 3D office view: per-machine floor zones and racks, per-agent workstations, and four distinct agent states rendered from the live snapshot | Captured live from the running ACC for this documentation |
+| `acc-3d-office.png` | The deployed 3D office view: per-machine floor zones and racks, per-agent workstations, and the agents' states as reported at capture time — one working, two idle, one runtime offline | Captured live from the running ACC for this documentation |
 
 ## The 3D office capture
 
@@ -20,13 +20,19 @@ Nothing in it needed redacting: the scene renders agent names, machine model nam
 
 Both images were edited only to remove content that must not be published. Nothing was added, no value was altered, and no layout was reconstructed.
 
+All three images were reviewed individually. Only `acc-overview.png` and `acc-nodes.png` required content redaction; `acc-3d-office.png` needed none, for the reason given above.
+
 - **`acc-overview.png`** was cropped to remove the smart-plug energy section and the agent token-usage and cost panel. The energy section named each outlet together with the equipment it feeds, which is exactly the mapping this project never publishes. The token panel showed private operational usage and cost.
-- **Both images** had the hub's host/account string replaced with a neutral label, because it contained the operator's account name.
+- **`acc-overview.png` and `acc-nodes.png`** had the hub's host/account string replaced with a neutral label, because it contained the operator's account name.
 - **All metadata was stripped** from all three images. Each file is re-encoded from pixel data only, with no EXIF, no text chunks and no colour profile, verified by reopening it and confirming no metadata keys. The repository's own test suite asserts this on every run.
 
 The in-app role badges on the agent cards are the console's own short labels and are worded differently from the role descriptions in this documentation; the documentation tables are authoritative. Ava's card shows the runtime as active, which is consistent with the written status: the runtime is up while automatic dispatch is paused. The node identifiers visible in the captures are model-derived or generic short names with no domain suffix, address or account name.
 
-Both images were then re-inspected visually, at full resolution, to confirm that no address, MAC address, account name, outlet mapping, private task title or cost figure remains, and that no browser chrome or desktop environment is visible.
+**All three images** were then re-inspected visually at full resolution, individually, to confirm that no address, MAC address, account name, outlet mapping, private task title or cost figure remains, and that no browser chrome or desktop environment is visible.
+
+Two observations from that inspection are recorded rather than hidden. The nodes view prints `null GB configured hardware` in the unreachable node's card: that is a real formatting defect in our own console, where a missing value should have been rendered as unavailable rather than as a literal `null`. It is left visible because cropping it would also remove the unreachable-node evidence the image is published for, and because concealing a defect in a document about disclosure would be the wrong trade. The same card's display name ends in `(offline / unreachable)`; that text is part of the operator-configured node name, not a telemetry conclusion, and the documentation's narrower statement about what absent telemetry can establish still holds.
+
+The captures are from two different sessions. `acc-overview.png` and `acc-nodes.png` come from the earlier live acceptance series; `acc-3d-office.png` was taken later, specifically for this documentation. The agent states therefore differ between them, which is expected: they are snapshots of a running system at two moments, not one coordinated set.
 
 ## What is deliberately absent
 
@@ -34,7 +40,6 @@ Both images were then re-inspected visually, at full resolution, to confirm that
 | --- | --- |
 | Project-management captures | The available capture shows workspace, project names and assignments. Redacting all of it would leave nothing informative, so it was dropped rather than published half-blurred. |
 | Grafana and kiosk captures | No rights-cleared capture of the running dashboards was located. A documented screenshot command does not prove a capture exists, and none was created for this purpose. |
-
-| The earlier demonstration reconstruction and its captures | Not the real system. Using them here would misrepresent a demo as production. |
+| The earlier demonstration reconstruction and its captures | Not the real system. Using them here would misrepresent a demo as production. They were removed from the current tree but remain retrievable from the earlier published commit, as the [changelog](../../CHANGELOG.md) states. |
 
 Where a view cannot be published safely, this portfolio uses the architecture diagrams instead. The screenshots are supporting evidence; the documentation, not the images, carries the description of the platform.

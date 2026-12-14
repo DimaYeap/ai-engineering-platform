@@ -60,6 +60,6 @@ python3 -m pip install -r requirements-test.txt
 python3 -m pytest tests -q
 ```
 
-It passes ten cases covering the Hermes adapter's read behaviour. The dependencies are listed in [`requirements-test.txt`](requirements-test.txt); on a stock interpreter without them the command fails with `No module named pytest`, so the install step is not optional. This test is not run by the repository's CI workflow, which checks documentation integrity only.
+It passes ten cases covering the Hermes adapter's read behaviour. The dependencies are listed in [`requirements-test.txt`](requirements-test.txt); on a stock interpreter without them the command fails with `No module named pytest`, so the install step is not optional. CI runs this suite as its own job alongside the documentation checks.
 
 No other published extract is independently runnable, and this directory as a whole is not a deployable service.

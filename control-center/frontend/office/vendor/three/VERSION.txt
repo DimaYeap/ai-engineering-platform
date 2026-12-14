@@ -1,4 +1,7 @@
 three.js 0.187.0 (MIT), vendored unmodified from the npm package.
+This note itself is the only file here rewritten for publication (the deployed
+copy carries the same statement in German); the library files and LICENSE are
+byte-identical to both the deployed copy and the upstream package.
 Only three.module.js and three.core.js are included; three.module.js imports
 three.core.js, so both are required. No other file from the package is copied.
 The MIT licence and copyright notice are retained verbatim in LICENSE.

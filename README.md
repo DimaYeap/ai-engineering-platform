@@ -75,7 +75,7 @@ flowchart TB
 
 ![The deployed 3D office view of the Agent Control Center, captured live from the running system. Each machine has a floor zone and rack, each agent a workstation, and state shows through posture, screen colour, floor ring and nameplate. It reads the same operational snapshot as the dashboard instead of building its own inventory. At capture time Atlas was working, Kim and Quinn idle, Ava's runtime offline and the GPU worker unreachable.](assets/screenshots/acc-3d-office.png)
 
-This is the platform's own console reading live state, not an illustration. The deployed interface is German-language, so its labels differ from this documentation.
+This is the platform's own console reading live state, not an illustration. The deployed interface is German-language, so its labels differ from this documentation's wording.
 
 ## Hardware and Distributed Infrastructure
 
@@ -121,14 +121,14 @@ FastAPI and a separate collector supply an operational state snapshot; Server-Se
 
 ![The ACC nodes view: all four compute nodes with utilisation, uptime and reachability from the same state model. The GPU worker is reported unreachable with no telemetry — the observed state and nothing more, since absent telemetry cannot distinguish a machine that is off, asleep, awake without network, or simply unresponsive.](assets/screenshots/acc-nodes.png)
 
-All three captures are of the real deployment, not reconstructions. See [screenshot provenance and redaction](assets/screenshots/README.md). Earlier acceptance verified a scoped Plane work-item action and an audited service action, each tested separately from state readback. [ACC engineering case](engineering/case-studies/agent-control-center.md) · [Code extracts](control-center/README.md)
+All three captures are of the real deployment, not reconstructions; see [provenance and redaction](assets/screenshots/README.md). Earlier acceptance verified a scoped Plane work-item action and an audited service action, each tested separately from state readback. [ACC engineering case](engineering/case-studies/agent-control-center.md) · [Code extracts](control-center/README.md)
 
 ## Engineering Highlights
 
 - **Change control:** verified backups, targeted deployments and real second-run idempotence checks.
 - **Evidence discipline:** access tests stay separate from data authorization, fixtures from historical validation, and diagnostics from performance.
 
-Reviewed extracts from the real deployment accompany the write-ups: [infrastructure](infrastructure/README.md), [observability](observability/README.md), [ACC code including the 3D office](control-center/README.md) and [agent workflows](workflows/README.md). They are excerpts from a private installation, not a deployable platform; identifiers are redacted in place.
+Reviewed extracts accompany the write-ups: [infrastructure](infrastructure/README.md), [observability](observability/README.md), [ACC code including the 3D office](control-center/README.md), [agent workflows](workflows/README.md). They are excerpts from a private installation, not a deployable platform; identifiers are redacted in place.
 
 ## Engineering Case Studies
 
@@ -178,5 +178,5 @@ This portfolio describes the platform without publishing operational identifiers
 - The export mount was inactive, so operational access is Blocked. The approved worker and snapshot scope establishes no broader runtime isolation, no persistence after reboot and no authorization for other datasets or execution paths.
 - Worker-level isolation was verified for one unprivileged identity and one export. It does not isolate the agent runtimes, which run under the supervising user's account.
 - Service and scrape checks do not replace restore drills, end-to-end notification checks or reacceptance of dispatch. The protected-outlet safeguard is reactive, not a hardware interlock.
-- Replay fixtures and development diagnostics establish no historical multi-symbol performance or out-of-sample results.
-- Planned roles and open system components are documented intent, not approved roster entries or committed framework decisions.
+- Replay fixtures and development diagnostics establish no historical performance or out-of-sample results.
+- Planned roles and open components are documented intent, not approved roster entries or framework decisions.

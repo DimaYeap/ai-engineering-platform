@@ -21,11 +21,6 @@ ATTRIBUTION = ("Scene generated with Claude at the project owner's direction; "
 
 
 class OfficeSources(unittest.TestCase):
-    def test_sources_present(self):
-        for name in SOURCES:
-            with self.subTest(file=name):
-                self.assertTrue((OFFICE / name).is_file())
-
     def test_every_source_carries_the_attribution(self):
         for name in SOURCES:
             with self.subTest(file=name):
@@ -64,10 +59,6 @@ class OfficeSources(unittest.TestCase):
 
 
 class VendoredLicence(unittest.TestCase):
-    def test_licence_and_version_marker_present(self):
-        self.assertTrue((VENDOR / "LICENSE").is_file())
-        self.assertTrue((VENDOR / "VERSION.txt").is_file())
-
     def test_licence_retains_mit_text_and_copyright(self):
         text = (VENDOR / "LICENSE").read_text(encoding="utf-8")
         self.assertIn("The MIT License", text)
