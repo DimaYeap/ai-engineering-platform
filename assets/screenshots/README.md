@@ -1,0 +1,31 @@
+# Screenshots — provenance and redaction record
+
+[Portfolio overview](../../README.md) · [Control center](../../control-center/README.md)
+
+Every image in this directory is a capture of the **real, deployed** system. None is a reconstruction, a mock-up, a synthetic dashboard or a generated image, and none is presented as something other than what it is.
+
+| File | What it shows | Origin |
+| --- | --- | --- |
+| `acc-overview.png` | The ACC system overview: agent fleet with live status, host CPU and memory, active-task area and compute-node telemetry | Capture of the deployed ACC taken during its documented live acceptance |
+| `acc-nodes.png` | The ACC nodes view: all four configured compute nodes with health, utilisation, uptime and reachability | Same acceptance series |
+
+## Redaction applied before publication
+
+Both images were edited only to remove content that must not be published. Nothing was added, no value was altered, and no layout was reconstructed.
+
+- **`acc-overview.png`** was cropped to remove the smart-plug energy section and the agent token-usage and cost panel. The energy section named each outlet together with the equipment it feeds, which is exactly the mapping this project never publishes. The token panel showed private operational usage and cost.
+- **Both images** had the hub's host/account string replaced with a neutral label, because it contained the operator's account name.
+- **All metadata was stripped.** The files are re-encoded from pixel data only, with no EXIF, no text chunks and no colour profile. This was verified by reopening each file and confirming it carries no metadata keys.
+
+Both images were then re-inspected visually, at full resolution, to confirm that no address, MAC address, account name, outlet mapping, private task title or cost figure remains, and that no browser chrome or desktop environment is visible.
+
+## What is deliberately absent
+
+| Not published | Reason |
+| --- | --- |
+| Project-management captures | The available capture shows workspace, project names and assignments. Redacting all of it would leave nothing informative, so it was dropped rather than published half-blurred. |
+| Grafana and kiosk captures | No rights-cleared capture of the running dashboards was located. A documented screenshot command does not prove a capture exists, and none was created for this purpose. |
+| 3D office view captures | Excluded while the renderer's origin and asset rights are unresolved. A capture would publish those assets just as surely as shipping the files would. |
+| The earlier demonstration reconstruction and its captures | Not the real system. Using them here would misrepresent a demo as production. |
+
+Where a view cannot be published safely, this portfolio uses the architecture diagrams instead. The screenshots are supporting evidence; the documentation, not the images, carries the description of the platform.

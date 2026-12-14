@@ -147,6 +147,26 @@ class Disclosure(unittest.TestCase):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("Active Development / Work in Progress", text)
 
+    def test_published_images_carry_no_metadata(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow not installed")
+        images = sorted((ROOT / "assets").rglob("*.png"))
+        self.assertTrue(images, "expected at least one published capture")
+        for path in images:
+            with self.subTest(image=str(path.relative_to(ROOT))):
+                with Image.open(path) as im:
+                    self.assertEqual({}, dict(im.info), "image carries metadata")
+
+    def test_every_image_reference_has_a_caption_and_resolves(self):
+        pattern = re.compile(r"!\[([^\]]*)\]\(([^)]+)\)")
+        for path in markdown_files():
+            for alt, target in pattern.findall(path.read_text(encoding="utf-8")):
+                with self.subTest(file=str(path.relative_to(ROOT)), image=target):
+                    self.assertGreater(len(alt.split()), 8, "image needs an explanatory caption")
+                    self.assertTrue((path.parent / target).resolve().exists())
+
     def test_readme_within_word_budget(self):
         text = MERMAID.sub("", (ROOT / "README.md").read_text(encoding="utf-8"))
         self.assertLess(len(text.split()), 2500)

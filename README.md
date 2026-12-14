@@ -118,7 +118,11 @@ The runtime and the serving backend are replaceable at different seams: a runtim
 
 FastAPI and a separate collector supply an operational state snapshot; Server-Sent Events deliver changes to the React and TypeScript frontend. The Agent Registry, Task Ledger view, resource and model views, and live telemetry present different parts of that state. The Three.js **3D office view** consumes the dashboard's state rather than constructing a second agent inventory, so both views always agree. Ansible deploys versioned assets before replacing the HTML entry point, keeping a rollback path.
 
-Earlier acceptance verified a scoped Plane work-item action and an audited service action, each tested separately from state readback. [The ACC engineering case](engineering/case-studies/agent-control-center.md)
+![The deployed Agent Control Center overview: four configured agents with live runtime status, host CPU and memory from the shared state snapshot, and the active-task area. Captured from the running system; the energy and token panels were cropped out and the host account string redacted before publication.](assets/screenshots/acc-overview.png)
+
+![The ACC nodes view: all four compute nodes with utilisation, uptime and reachability from the same state model. The GPU worker is shown as offline and unreachable, which is the honest state of an on-demand node that has not been woken.](assets/screenshots/acc-nodes.png)
+
+Both images are captures of the real deployment, not reconstructions. See [screenshot provenance and redaction](assets/screenshots/README.md). Earlier acceptance verified a scoped Plane work-item action and an audited service action, each tested separately from state readback. [The ACC engineering case](engineering/case-studies/agent-control-center.md) · [Published code extracts](control-center/README.md)
 
 ## Engineering Highlights
 
