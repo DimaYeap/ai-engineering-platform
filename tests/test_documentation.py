@@ -49,6 +49,26 @@ def markdown_files():
     return sorted(p for p in ROOT.rglob("*.md") if ".git" not in p.parts)
 
 
+TEXT_SUFFIXES = {".md", ".py", ".ts", ".tsx", ".js", ".json", ".yml", ".yaml",
+                 ".j2", ".cfg", ".toml", ".txt", ".sh", ".service", ".timer"}
+
+
+def text_files():
+    """Every text file in the repository, not just Markdown.
+
+    The identifier scan must cover the published code and configuration
+    extracts, because those are the files most likely to carry a real
+    address, path or account name.
+    """
+    out = []
+    for path in ROOT.rglob("*"):
+        if not path.is_file() or ".git" in path.parts:
+            continue
+        if path.suffix in TEXT_SUFFIXES or "".join(path.suffixes) in TEXT_SUFFIXES:
+            out.append(path)
+    return sorted(out)
+
+
 def slug(heading: str) -> str:
     text = re.sub(r"`|\*|_", "", heading).strip().lower()
     text = re.sub(r"[^a-z0-9 \-]", "", text)
@@ -125,22 +145,35 @@ class Diagrams(unittest.TestCase):
 
 class Disclosure(unittest.TestCase):
     FORBIDDEN = (
-        (r"\b(?:10|127)\.\d{1,3}\.\d{1,3}\.\d{1,3}\b", "IPv4 address"),
+        (r"\b10\.\d{1,3}\.\d{1,3}\.\d{1,3}\b", "private IPv4 address"),
         (r"\b192\.168\.\d{1,3}\.\d{1,3}\b", "private IPv4 address"),
         (r"\b172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}\b", "private IPv4 address"),
+        # 100.64.0.0/10 - carrier-grade NAT, used by overlay networks.
+        (r"\b100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}\b", "overlay network address"),
         (r"\b(?:[0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}\b", "MAC address"),
         (r"\bsk-[A-Za-z0-9]{16,}\b", "API key"),
         (r"BEGIN [A-Z ]*PRIVATE KEY", "private key"),
         (r"/home/[a-z][a-z0-9_-]*", "private filesystem path"),
+        (r"/Users/[A-Za-z][A-Za-z0-9_-]*", "private filesystem path"),
+        (r"\b[a-z0-9-]+\.(?:local|lan|internal|home|ts\.net)\b", "internal hostname"),
     )
+    # Loopback is not a deployment identifier and legitimately appears in
+    # container health checks and trusted-proxy lists.
+    ALLOWED = (r"127\.0\.0\.1", r"::1")
 
     def test_no_identifiers_or_secrets(self):
         findings = []
-        for path in markdown_files():
-            text = path.read_text(encoding="utf-8")
+        for path in text_files():
+            text = path.read_text(encoding="utf-8", errors="replace")
+            if path == Path(__file__):
+                continue          # this file defines the patterns
+            for allowed in self.ALLOWED:
+                text = re.sub(allowed, "", text)
             for pattern, label in self.FORBIDDEN:
-                if re.search(pattern, text):
-                    findings.append(f"{path.relative_to(ROOT)}: {label}")
+                match = re.search(pattern, text)
+                if match:
+                    findings.append(
+                        f"{path.relative_to(ROOT)}: {label} ({match.group(0)!r})")
         self.assertEqual([], findings)
 
     def test_readme_declares_development_state(self):
@@ -168,7 +201,12 @@ class Disclosure(unittest.TestCase):
                     self.assertTrue((path.parent / target).resolve().exists())
 
     def test_readme_within_word_budget(self):
-        text = MERMAID.sub("", (ROOT / "README.md").read_text(encoding="utf-8"))
+        """The budget is checked on the whole file, diagrams included.
+
+        Counting prose only would let the diagram source hide growth, so the
+        stricter total is asserted.
+        """
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertLess(len(text.split()), 2500)
 
 

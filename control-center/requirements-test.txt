@@ -1,0 +1,3 @@
+# Dependencies for the one published, runnable extract test.
+# Pinned to the minor versions the deployed service was verified against.
+pytest~=8.3

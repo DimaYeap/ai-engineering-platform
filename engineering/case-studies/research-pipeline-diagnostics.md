@@ -24,7 +24,7 @@ I set the project scope and assess what evidence is sufficient for the next stag
 
 ## Validation and Results
 
-The full development run recorded **4,656** evaluations, all `HOLD`: **3,977** stopped at evidence grounding and **679** stopped because required plan facts were missing. The pilot also stopped before the risk stage. The result identifies two concrete upstream inspection points; it is not historical performance or out-of-sample validation.
+The full development run recorded **4,656** evaluations, all `HOLD`: **3,977** stopped at the first mandatory gate and **679** at the second. The run also stopped before the final stage. The result identifies two concrete upstream inspection points; it is not historical performance or out-of-sample validation.
 
 ## Lessons Learned
 

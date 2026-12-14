@@ -28,8 +28,8 @@ The published template shows two decisions and redacts the identifiers behind th
 
 Metric export to Prometheus is an **allowlist**, entity by entity. A new sensor is invisible to monitoring until it is added deliberately, which is the opposite of the usual default and the reason no radar coordinate has ever reached the metrics pipeline.
 
-The recorder excludes exactly the presence radar's per-target coordinates and nothing else. Those produced about 100,000 state changes a day with no long-term statistics, while target counts, presence, outlet readings, contacts, temperature and humidity are all still recorded. The exclusion is narrow on purpose: it solves a write-amplification problem on a USB SSD without making the system forget things that matter.
+The recorder excludes exactly one high-churn sensor class and nothing else. It produced about 100,000 state changes a day with no long-term statistics, while every other reading the integration reports is still recorded. The exclusion is narrow on purpose: it solves a write-amplification problem on a USB SSD without making the system forget things that matter.
 
 Ansible creates `automations.yaml`, `scripts.yaml` and `scenes.yaml` with `force: false` and never touches them again, because Home Assistant owns them at runtime. The main `configuration.yaml` is templated and does include a `packages/` directory, so hand-written additions have somewhere to live that Ansible will not overwrite.
 
-Real entity identifiers are replaced by placeholders. Those names encode which outlet feeds which machine and which room a sensor sits in, and neither may be published.
+Real entity identifiers are replaced by placeholders and the allowlist is shortened. Those names encode which outlet feeds which machine, which room a sensor sits in, and which rooms are monitored for occupancy. None of that may be published, so the excerpt shows the mechanism and withholds the inventory.

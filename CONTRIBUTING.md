@@ -10,4 +10,4 @@ To verify the documentation locally, use Python 3.11 or newer and run the reposi
 python3 -B -m unittest discover -s tests -v
 ```
 
-These checks verify required documents and case studies, relative links and heading anchors, Mermaid diagram presence and the agreement between embedded and standalone diagrams, the README development-state label and word budget, and the absence of network identifiers, private paths and key material. They do not test a product or a demonstration.
+These checks verify required documents and case studies, relative links and heading anchors, Mermaid diagram presence and the agreement between embedded and standalone diagrams, the README development-state label and word budget, and the absence of network identifiers, private paths, internal hostnames and key material across every text file in the repository, not only the Markdown. They do not test a product or a demonstration.

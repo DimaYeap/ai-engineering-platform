@@ -48,7 +48,10 @@ The one published test is genuinely runnable against the published extracts:
 
 ```bash
 cd control-center
+python3 -m pip install -r requirements-test.txt
 python3 -m pytest tests -q
 ```
 
-It passes ten cases covering the Hermes adapter's read behaviour. No other published extract is independently runnable, and this directory as a whole is not a deployable service.
+It passes ten cases covering the Hermes adapter's read behaviour. The dependencies are listed in [`requirements-test.txt`](requirements-test.txt); on a stock interpreter without them the command fails with `No module named pytest`, so the install step is not optional. This test is not run by the repository's CI workflow, which checks documentation integrity only.
+
+No other published extract is independently runnable, and this directory as a whole is not a deployable service.

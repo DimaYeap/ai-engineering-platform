@@ -7,6 +7,9 @@ are replaced by placeholders and must be supplied per installation - a wake
 sender is defined by its target identifier, so those three values are exactly
 what cannot be published.
 
+As published this file cannot run: `bytes.fromhex` raises on the placeholder,
+which is the intended consequence of redacting the target identifier.
+
 Scope: only S3 wake has been verified on this path. Packet delivery is not
 proof of a wake, and this script makes no claim about any other power state.
 """

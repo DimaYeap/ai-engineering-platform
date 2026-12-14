@@ -14,7 +14,7 @@ The public overview consists of **four existing agents, eleven planned roles and
 | **Writer** | Texts and documentation | Hermes | On demand | — |
 | **Designer** | Graphics and design | OpenClaw + ComfyUI | On demand | Image generation to be offloaded to the GPU worker |
 | **News** | News and developments | OpenClaw + RSS/API | Scheduled | — |
-| **Academic Research** | Academic work, currently a master's thesis | Hermes | On demand | — |
+| **Academic Research** | Academic research and long-form technical writing | Hermes | On demand | — |
 | **Crawler** | Web crawling and data collection | Python/Scrapy, **not an LLM agent** | Scheduled | Planned technical system role without an LLM agent |
 | **Reverse Engineering** | Analysis of own or explicitly authorized targets | Isolated runtime | On demand | Own or explicitly authorized targets only |
 | **Reviewer** | Quality control and validation | Hermes | Task-driven | — |

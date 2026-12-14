@@ -6,6 +6,6 @@
 stack_backup_dir: /opt/backup/stack
 stack_backup_source: "{{ stack_root }}"
 stack_backup_keep_days: 7
-# Taeglich nachts, mit Streuung, damit es nicht mit anderen Timern kollidiert.
+# Nightly, with a randomized delay so it does not collide with other timers.
 stack_backup_oncalendar: "*-*-* 03:30:00"
 stack_backup_randomized_delay: 15m

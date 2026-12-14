@@ -4,7 +4,6 @@
 
 The roadmap extends the deployed platform. It is an ordering of intent, not a schedule: there are no committed dates, and no technical dependencies beyond those stated in the design material. The three priorities below set the overall development sequence. Within a priority, **Not yet prioritized** means no verified ordering exists; where an order is stated, it comes from a scoped design or an explicit acceptance gate.
 
-This is the technical platform roadmap. It is separate from the owner's personal study and examination planning.
 
 ## Priority 1 — Core Platform and Agent Orchestration
 

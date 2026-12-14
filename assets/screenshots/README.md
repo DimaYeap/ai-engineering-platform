@@ -17,6 +17,8 @@ Both images were edited only to remove content that must not be published. Nothi
 - **Both images** had the hub's host/account string replaced with a neutral label, because it contained the operator's account name.
 - **All metadata was stripped.** The files are re-encoded from pixel data only, with no EXIF, no text chunks and no colour profile. This was verified by reopening each file and confirming it carries no metadata keys.
 
+The in-app role badges on the agent cards are the console's own short labels and are worded differently from the role descriptions in this documentation; the documentation tables are authoritative. Ava's card shows the runtime as active, which is consistent with the written status: the runtime is up while automatic dispatch is paused. The node identifiers visible in the captures are model-derived or generic short names with no domain suffix, address or account name.
+
 Both images were then re-inspected visually, at full resolution, to confirm that no address, MAC address, account name, outlet mapping, private task title or cost figure remains, and that no browser chrome or desktop environment is visible.
 
 ## What is deliberately absent

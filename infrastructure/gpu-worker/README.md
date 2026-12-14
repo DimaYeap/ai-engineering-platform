@@ -6,7 +6,7 @@ The GPU worker is a Windows node used for GPU workloads such as ComfyUI. It is n
 
 | File | Purpose |
 | --- | --- |
-| [`wake-sender.py`](wake-sender.py) | The deployed wake sender, with its target identifiers redacted |
+| [`wake-sender.py`](wake-sender.py) | The deployed wake sender, with its target identifiers redacted. It deliberately cannot run until the three placeholders are supplied. |
 
 ## Why the packet is sent in spaced bursts
 

@@ -32,8 +32,8 @@ Kim then recorded a scoped data-owner approval in a versioned, append-only appro
 | --- | --- |
 | One named consumer worker identity | Still the only approved consumer |
 | One export snapshot, by manifest and tree digest | Digests unchanged in the record |
-| **18 of 139** candidate pair-years — nine currency pairs across two calendar years | Scope unchanged |
-| Raw hourly tick data only, with no derived bar series and no later calendar years | Scope unchanged |
+| **18 of 139** candidate data partitions | Scope unchanged |
+| Raw source series only, with no derived aggregations and no partitions outside the approved window | Scope unchanged |
 
 On the same date the export mount unit was loaded but inactive, so the snapshot was not mounted. Operational access is therefore **Blocked**: the approval record remains valid for exactly that worker and snapshot, but the data cannot currently be read at all. The readback established no usable access, no newly authorized scope and no historical run.
 

@@ -19,7 +19,7 @@ The Home Assistant job authenticates with a bearer token read from a root-owned 
 
 The three published dashboards are the real kiosk definitions for the AI hub, the IoT node and the monitoring server. They use ordinary `node_exporter` series: CPU as `100 * (1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m])))`, memory from `MemAvailable/MemTotal`, root filesystem usage, thermal zones, and on the AI hub the AMD DRM series for GPU utilisation, VRAM and GTT.
 
-**Energy panels were deliberately removed from each of them.** Every host dashboard also carried a power and energy panel for the outlet that feeds that machine, and the two purely energy-focused dashboards were built almost entirely from such panels together with room climate and occupancy entities. Publishing either would disclose which outlet supplies which equipment, and the occupancy entities would disclose presence information. Both are excluded by the project's own privacy rules, so:
+**Energy panels were deliberately removed from each of them.** Every host dashboard also carried a power and energy panel for the outlet that feeds that machine, and the two purely energy-focused dashboards were built almost entirely from such panels together with room climate and occupancy entities. Publishing either would disclose which outlet supplies which equipment, and room-occupancy entities would disclose presence information. Both classes are excluded by the project's own privacy rules wherever they appear, including inside the published configuration excerpt, so:
 
 - The AI hub, IoT node and monitoring-server dashboards are published with their outlet panels stripped.
 - The energy dashboard and the GPU-worker dashboard are **not** published at all. Genericising their panel titles would not help, because each pairs a named machine with its specific outlet, and the mapping could be reconstructed by combining the two.
@@ -28,7 +28,7 @@ The datasource UID is parameterised as `${DS_PROMETHEUS}` rather than carrying t
 
 ## Energy telemetry, described rather than exported
 
-ESPHome meters report power and energy into Home Assistant, which exports a deliberately short allowlist of entities to Prometheus. The allowlist is the design decision worth noting: metric export is opt-in per entity, not opt-out, so a newly added sensor is invisible to the monitoring stack until someone adds it explicitly. The presence radar's per-target coordinates are excluded from the recorder as well, because they produced roughly 100,000 state changes a day and no long-term statistics.
+ESPHome meters report power and energy into Home Assistant, which exports a deliberately short allowlist of entities to Prometheus. The allowlist is the design decision worth noting: metric export is opt-in per entity, not opt-out, so a newly added sensor is invisible to the monitoring stack until someone adds it explicitly. One high-churn sensor class is additionally excluded from the recorder, because it produced roughly 100,000 state changes a day and no long-term statistics.
 
 The protective rule that infrastructure outlets are never switched off, and the Home Assistant safeguard that reacts if one does go off, are implemented in a role that is **not** published in any form. That role is built entirely from the outlet-to-equipment mapping. It is described in the [energy case study](../engineering/case-studies/energy-monitoring-and-protection.md) in prose only.
 

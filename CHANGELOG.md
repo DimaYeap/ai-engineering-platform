@@ -9,7 +9,7 @@
 - Adopted a three-level roadmap prioritization with cross-phase requirements, and mapped the eight documented development areas onto it.
 - Replaced the internal approval label with a plain-language scoped data-owner approval, replaced the internal 3D navigation path with the 3D office view, and marked operational access to the research export as Blocked while its mount is inactive.
 - Moved most status caveats from the ACC and inference sections into Known Limitations, keeping qualifications in place only where omitting them would mislead.
-- Removed the earlier synthetic dashboard reconstruction, the offline example programs and their captures, badges, tests and CI job, because they do not represent the real platform.
+- Removed the earlier synthetic dashboard reconstruction, the offline example programs and their captures, badges, tests and CI job, because they do not represent the real platform. They were removed from the current tree, not from history: the earlier published commit still contains them and they remain retrievable with `git show`. They were honestly labelled as reconstructions at the time and are disowned here rather than disguised.
 
 ## December 14, 2026 — local documentation review candidate
 
