@@ -1,0 +1,6 @@
+# Public demonstrations
+
+- **Dashboard:** Open `examples/dashboard.html` from the local checkout. The page is an independently authored, static reconstruction. It contains invented data, has no scripts, uses no remote assets and cannot send control requests. Native disclosure and in-page navigation are the only interactions. The PNGs are browser captures of this reconstruction, not screens from the private deployment.
+- **Workflow:** Run `python3 -B -m examples.workflow`. The default records `awaiting_approval`; `--decision approve` and `--decision reject` exercise separate terminal outcomes. `--inject-error` corrupts the fixture result so that validation fails before any approval can be recorded. The Python process models distinct roles, not autonomous LLM agents, IPC or an authenticated approval service. It writes JSON to stdout and does not persist tasks or contact infrastructure.
+- **Freshness:** `python3 -B -m examples.snapshot` classifies synthetic measurement timestamps; it does not infer a device or agent state.
+- **Checks:** `python3 -B -m unittest discover -s tests -v`. The desktop and mobile captures were checked in a local offline browser and inspected for personal data and visual issues. The production 3D renderer, dependencies and assets are not included.
