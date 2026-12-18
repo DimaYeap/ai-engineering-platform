@@ -12,7 +12,7 @@ I separated measurement from switching authority. Infrastructure outlets are sub
 
 ## Implementation
 
-ESPHome outlets send instantaneous power and cumulative energy to Home Assistant. Prometheus collects the allowed measurements; Grafana displays them. An Ansible-managed Home Assistant safeguard observes an off event on a protected outlet, attempts to restore power and notifies the operator. Switching the separately controlled outlet requires explicit human approval and an immediately preceding reading under **5 W**.
+ESPHome outlets send instantaneous power and cumulative energy to Home Assistant. Prometheus collects the allowed measurements; Grafana displays them. A plug-in power meter also tracks the 3D printer’s electrical power draw. This measures power at the outlet, not print progress. An Ansible-managed Home Assistant safeguard observes an off event on a protected outlet, attempts to restore power and notifies the operator. Switching the separately controlled outlet requires explicit human approval and an immediately preceding reading under **5 W**.
 
 ## Agent Contributions
 
