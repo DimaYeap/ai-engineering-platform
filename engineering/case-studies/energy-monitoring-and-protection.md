@@ -32,11 +32,11 @@ The panels below were captured from the running T430 monitoring stack. Only the 
 
 **Environmental sensors.** Room temperature and relative humidity as displayed at capture time.
 
-![Grafana panels showing room temperature and relative humidity](../../assets/screenshots/grafana-room-climate.jpg)
+![Two Grafana panels showing measured room temperature and relative humidity at capture time](../../assets/screenshots/grafana-room-climate.jpg)
 
 **Electrical power.** A three-hour view of smart-plug power measurements in watts. Device labels and outlet assignments are omitted.
 
-![Grafana time series comparing anonymised smart-plug power readings](../../assets/screenshots/grafana-power-traces.jpg)
+![Grafana chart comparing three hours of anonymised smart-plug power readings in watts](../../assets/screenshots/grafana-power-traces.jpg)
 
 **3D printer.** The plug-in meter's cumulative energy counter in kWh. This is electricity measured at the outlet, not print progress or energy per print.
 

@@ -9,7 +9,6 @@ Every image in this directory is a capture of the **real, deployed** system. Non
 | `acc-overview.png` | The ACC system overview: agent fleet with live status, host CPU and memory, active-task area and compute-node telemetry | Capture of the deployed ACC taken during its documented live acceptance |
 | `acc-nodes.png` | The ACC nodes view: all four configured compute nodes with health, utilisation, uptime and reachability | Same acceptance series |
 | `acc-3d-office.png` | The deployed 3D office view: per-machine floor zones and racks, per-agent workstations, and the agents' states as reported at capture time — one working, two idle, one runtime offline | Captured live from the running ACC for this documentation |
-
 | `grafana-room-climate.jpg` | Temperature and relative humidity | Cropped panels from the deployed energy dashboard |
 | `grafana-power-traces.jpg` | Three hours of power measurements, without series labels | Cropped plot from the same dashboard |
 | `grafana-printer-energy.jpg` | Cumulative electrical energy measured at the 3D printer's outlet | Cropped counter from the same dashboard |
@@ -18,7 +17,7 @@ Every image in this directory is a capture of the **real, deployed** system. Non
 
 Taken from the running application over a read-only view of its existing state. No agent state was altered, no activity simulated, no hardware state touched and no task created; the only interaction was moving the scene camera, which changes nothing but the viewpoint. The capture is cropped to the scene and its state legend, which removes the navigation chrome, and all metadata was stripped.
 
-Nothing in it needed redacting: the scene renders agent names, machine model names and state words, all of which this portfolio already publishes. It shows Atlas working, Kim and Quinn idle, Ava's runtime offline and the GPU worker unreachable — the states actually reported at that moment, not a posed arrangement. The deployed interface is German-language.
+Nothing in it needed redacting: the scene renders agent names, machine model names and state words, all of which this portfolio already publishes. It shows Atlas working, Kim and Quinn idle, Ava's runtime offline and the GPU worker unreachable — the states actually reported at that moment, not a posed arrangement. The 3D office view is German-language.
 
 ## Redaction applied before publication
 
