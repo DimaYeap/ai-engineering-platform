@@ -4,7 +4,7 @@
 
 ## Project Overview and Vision
 
-I designed and operate a self-hosted AI engineering platform across four physical machines. It supports AI-assisted software development, quantitative research and home automation. Specialized agents work within defined roles; local and external models sit behind an inference gateway; Git and Ansible make shared services reproducible; and centralized telemetry gives me an operator view of the platform rather than isolated service dashboards.
+**In short:** I designed and run a self-hosted multi-agent platform on four machines in my own lab. Specialised AI agents do the implementation work in infrastructure, data and research; I set the architecture and requirements, turn work into tasks with acceptance criteria, and review every result before it counts. This repository documents what runs, what was verified and what is still planned, with real screenshots, code extracts and eight case studies.
 
 The long-term goal is an integrated multi-agent platform where a work request, its execution, the evidence it produces and its human approval are separately traceable. The Agent Control Center (ACC) is the operations console for that platform. It is one component alongside deployment, inference, knowledge and task management, and controlled research workflows.
 
