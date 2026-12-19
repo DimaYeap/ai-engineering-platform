@@ -48,7 +48,7 @@ The scene is procedural: the room, desks, racks and agent figures are built from
 
 The scene was generated with Claude at the project owner's direction and integrated by Atlas; that attribution is in each file header, and the [decision record](../engineering/architecture-decisions/3d-office-renderer-provenance.md) carries the full provenance and licence review. Three.js is vendored locally under MIT with its licence retained verbatim.
 
-The deployed interface is German-language. The code is published exactly as deployed rather than translated, because a translated copy would no longer be the thing that runs.
+The 3D office view is German-language. The code is published exactly as deployed rather than translated, because a translated copy would no longer be the thing that runs.
 
 ## Reproducing the published test
 
