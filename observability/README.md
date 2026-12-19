@@ -22,7 +22,7 @@ The three published dashboards are the real kiosk definitions for the AI hub, th
 **Energy panels were deliberately removed from each of them.** Every host dashboard also carried a power and energy panel for the outlet that feeds that machine, and the two purely energy-focused dashboards were built almost entirely from such panels together with room climate and occupancy entities. Publishing either would disclose which outlet supplies which equipment, and room-occupancy entities would disclose presence information. Both classes are excluded by the project's own privacy rules wherever they appear, including inside the published configuration excerpt, so:
 
 - The AI hub, IoT node and monitoring-server dashboards are published with their outlet panels stripped.
-- The energy dashboard and the GPU-worker dashboard are **not** published at all. Genericising their panel titles would not help, because each pairs a named machine with its specific outlet, and the mapping could be reconstructed by combining the two.
+- The complete energy dashboard and the GPU-worker dashboard are **not** published. Selected static crops appear in the [energy case study](../engineering/case-studies/energy-monitoring-and-protection.md#live-grafana-captures). Genericising their panel titles would not help, because each pairs a named machine with its specific outlet, and the mapping could be reconstructed by combining the two.
 
 The datasource UID is parameterised as `${DS_PROMETHEUS}` rather than carrying the deployment's own identifier.
 

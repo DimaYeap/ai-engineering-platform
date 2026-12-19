@@ -26,6 +26,22 @@ I set the hard switching boundaries and retain authority over any action that re
 
 Energy data feeds the shared dashboards. The protection behavior is documented in the deployed configuration; no protected outlet was deliberately switched to test this portfolio. A reactive restore is not a physical interlock or a guarantee of uninterrupted power.
 
+## Live Grafana captures
+
+The panels below were captured from the running T430 monitoring stack. Only the relevant pixels are shown; the original dashboard and its data sources stay private.
+
+**Environmental sensors.** Room temperature and relative humidity as displayed at capture time.
+
+![Grafana panels showing room temperature and relative humidity](../../assets/screenshots/grafana-room-climate.jpg)
+
+**Electrical power.** A three-hour view of smart-plug power measurements in watts. Device labels and outlet assignments are omitted.
+
+![Grafana time series comparing anonymised smart-plug power readings](../../assets/screenshots/grafana-power-traces.jpg)
+
+**3D printer.** The plug-in meter's cumulative energy counter in kWh. This is electricity measured at the outlet, not print progress or energy per print.
+
+![Grafana cumulative energy counter for the 3D-printer power meter](../../assets/screenshots/grafana-printer-energy.jpg)
+
 ## Lessons Learned
 
 Make dangerous actions harder to express than safe observations. A status view should expose power without inferring which actions are allowed.
